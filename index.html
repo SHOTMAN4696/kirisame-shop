@@ -293,6 +293,74 @@
     }
 
     /* ===== TWIN-WINDOW CANVAS STAGE ===== */
+    /* ===== アップデート情報パネル（画面右） ===== */
+    .stage-wrap .twin-stage { flex: 1 1 0; width: auto; min-width: 0; }
+    .update-log {
+      flex: 0 0 232px;
+      align-self: stretch;
+      margin: 0 0 0 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-radius: 10px;
+      border: 1px solid rgba(188, 173, 126, 0.34);
+      background: rgba(14, 21, 17, 0.9);
+      overflow: hidden;
+    }
+    .update-log-head {
+      flex: 0 0 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 10px;
+      border: 0;
+      border-bottom: 1px solid rgba(188, 173, 126, 0.2);
+      background: rgba(18, 28, 22, 0.92);
+      color: #f0e6c4;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .update-log-hint { font-size: 10px; font-weight: 600; color: #bfb48c; }
+    .update-log-head:hover .update-log-hint { color: #f0b849; }
+    .update-log-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px 10px 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #e8e4d5;
+      scrollbar-width: thin;
+    }
+    .update-block + .update-block { margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(188, 173, 126, 0.22); }
+    .update-block-head { display: flex; gap: 6px; align-items: baseline; margin-bottom: 4px; }
+    .update-date { font-size: 11px; font-weight: 700; color: #f0b849; flex: 0 0 auto; }
+    .update-title { font-size: 12.5px; font-weight: 700; color: #fff4cc; }
+    .update-list { list-style: none; margin: 0; padding: 0; }
+    .update-list li { display: flex; gap: 6px; align-items: flex-start; padding: 2px 0; }
+    .update-tag {
+      flex: 0 0 auto;
+      margin-top: 2px;
+      padding: 0 5px;
+      border-radius: 4px;
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 15px;
+      color: #12261d;
+      background: #7ee8c7;
+    }
+    .update-tag.fix { background: #f0b849; }
+    .update-log.collapsed { flex-basis: 34px; }
+    .update-log.collapsed .update-log-body { display: none; }
+    .update-log.collapsed .update-log-head { flex: 1; flex-direction: column; justify-content: flex-start; padding: 10px 0; border-bottom: 0; gap: 8px; }
+    .update-log.collapsed .update-log-title { writing-mode: vertical-rl; letter-spacing: 1px; }
+    .update-log.collapsed .update-log-hint { writing-mode: vertical-rl; letter-spacing: 1px; }
+    @media (max-width: 900px) { .update-log { display: none; } }
+
     .stage-wrap {
       position: relative;
       flex: 1;
@@ -1140,8 +1208,9 @@
   justify-content: flex-start;
   gap: 6px;
 }
-.tool-btn { min-height: 42px; padding: 4px 10px; }
-.tool-head { font-size: 12.5px; gap: 5px; }
+.tool-btn { min-height: 42px; padding: 4px 7px; }
+.tool-head { font-size: 12px; gap: 4px; }
+.bottom-bar .tool-group { gap: 5px; }
 .tool-cost { font-size: 10.5px; }
 .priority-group { margin-left: auto; gap: 8px; }
 .prio-btn { height: 34px; padding: 0 11px; font-size: 12.5px; }
@@ -1573,6 +1642,13 @@
           </div>
         </div>
       </div>
+      <aside class="update-log" id="updateLog" aria-label="アップデート情報">
+        <button type="button" class="update-log-head" id="updateLogToggle" aria-expanded="true" title="アップデート情報を開閉">
+          <span class="update-log-title">📢 アップデート情報</span>
+          <span class="update-log-hint" id="updateLogHint">クリックで閉じる ◀</span>
+        </button>
+        <div class="update-log-body" id="updateLogBody"></div>
+      </aside>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
       <div class="seed-picker" id="seedPicker" role="dialog" aria-label="畑に植える種を選択">
         <div class="seed-picker-header">
@@ -1598,7 +1674,7 @@
 
     <footer class="bottom-bar">
       <div class="panel-tabs" role="tablist" aria-label="メニュー切替">
-        <button type="button" class="panel-tab active" role="tab" data-panel="build" aria-selected="true" title="建築・指示メニュー（1〜8キー）">建築</button>
+        <button type="button" class="panel-tab active" role="tab" data-panel="build" aria-selected="true" title="建築・指示メニュー（1〜6キー）">建築</button>
         <button type="button" class="panel-tab" role="tab" data-panel="craft" aria-selected="false" title="商品の制作メニュー（Cキー）">制作<span class="panel-tab-badge" id="craftTabBadge" hidden></span></button>
         <button type="button" class="panel-tab" role="tab" data-panel="recruit" aria-selected="false" title="仲間を雇う（Rキー）">仲間募集<span class="panel-tab-badge" id="recruitTabBadge" hidden></span></button>
         <button type="button" class="panel-tab" role="tab" data-panel="invest" aria-selected="false" title="お店への投資・強化（Iキー）">投資・強化<span class="panel-tab-badge" id="investTabBadge" hidden></span></button>
@@ -1613,17 +1689,19 @@
             </svg>
             採取・指示
           </span>
-          <span class="tool-cost">木・キノコをクリック</span>
+          <span class="tool-cost">木・キノコ・ポット（ドラッグで範囲）</span>
         </button>
 
-        <button type="button" class="tool-btn" data-tool="wall">
+        <button type="button" class="tool-btn" data-tool="sapling" title="森の好きな場所に植えられます。時間で木に育ちます（井戸の近くなら2倍速）">
           <span class="tool-head">
             <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 10h16M4 15h16M6 5l1.5 2v12M12 5l1.5 2v12M18 5l-1.5 2v12"/>
+              <path d="M12 21v-8"/>
+              <path d="M12 13c-4 0-6-2.6-6-6 4 0 6 2.6 6 6z"/>
+              <path d="M12 11c3.4 0 5.4-2.2 5.4-5.2-3.4 0-5.4 2.2-5.4 5.2z"/>
             </svg>
-            木の柵
+            魔法の苗木
           </span>
-          <span class="tool-cost">木材 2（インテリア）</span>
+          <span class="tool-cost">キノコ 1（植林）</span>
         </button>
 
         <button type="button" class="tool-btn" data-tool="pot">
@@ -1635,29 +1713,6 @@
             キノコ栽培ポット
           </span>
           <span class="tool-cost">木材 4・キノコ 2</span>
-        </button>
-
-        <button type="button" class="tool-btn" data-tool="lamp">
-          <span class="tool-head">
-            <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3v3M8 6h8l1 6H7l1-6zM12 12v9M8 21h8"/>
-            </svg>
-            魔法のランプ
-          </span>
-          <span class="tool-cost">木材 2・キノコ 1</span>
-        </button>
-
-        <button type="button" class="tool-btn" data-tool="flowerbed" title="お庭を彩る飾りです（通行不可）">
-          <span class="tool-head">
-            <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 13h16l-1.5 7h-13L4 13z"/>
-              <circle cx="8" cy="9" r="2.3"/>
-              <circle cx="12" cy="7.5" r="2.5"/>
-              <circle cx="16" cy="9.2" r="2.2"/>
-            </svg>
-            お花畑プランター
-          </span>
-          <span class="tool-cost">250G・お庭の飾り</span>
         </button>
 
         <button type="button" class="tool-btn" data-tool="farm" title="クリックして種を植えて育てられます（水やりで成長2倍！）">
@@ -1725,10 +1780,10 @@
           <div class="modal-section-title">基本の遊び方</div>
           <ul class="modal-list">
             <li>・「採取・指示」で木や光るキノコをクリックすると、魔理沙とアリスが歩いて採取し拠点へ運びます（同じ場所を再クリックで取消）。ドラッグでまとめて指示もできます。</li>
-            <li>・「木の柵」はお庭を彩るオシャレなインテリアです（通行不可で、森の端をさまよう影の毛玉も通しません）。</li>
-            <li>・「キノコ栽培ポット」は12秒ごとに光るキノコが実り、自動で収穫・運搬します。</li>
-            <li>・「魔法のランプ」は周囲を暖かく照らします。「解体」で撤去すると素材の半分が戻ります。</li>
-            <li>・「魔法の畑（木材2）」は「採取・指示」でクリックして「光るキノコの種」や「魔法の薬草の種」を植えられます。乾いて水滴マークが出ると「森の小さな井戸（木材4）」から自動で水を汲んで水やりし（成長2倍）、実ったら自動で収穫して運びます！</li>
+            <li>・「採取・指示」はドラッグで範囲選択もできます。範囲内の木・キノコ・育ったポットをまとめて予約します。</li>
+            <li>・「魔法の苗木（キノコ1）」で木を植えて増やせます。時間で育ち、井戸の近くなら2倍速です。育ったら「採取・指示」で伐採します。</li>
+            <li>・「キノコ栽培ポット」は12秒でキノコが育ちます。育つと吹き出しが出るので、「採取・指示」でクリックすると収穫に向かいます（自動では回収しません）。「解体」で撤去すると素材の半分が戻ります。</li>
+            <li>・「魔法の畑（木材2）」は「採取・指示」でクリックして「光るキノコの種」や「魔法の薬草の種」を植えられます（何も植えていない畑だけをドラッグで囲むと、まとめて種まき）。乾いて水滴マークが出ると「森の小さな井戸（木材4）」から自動で水を汲んで水やりします（成長2倍）。実ったら吹き出しが出るので、クリックか範囲選択で収穫を指示します</li>
           </ul>
         </div>
         <div>
@@ -1739,7 +1794,7 @@
             <li>・「仲間募集」タブで所持金を払うと、新しい仲間を雇えます。最初の候補は博麗霊夢（2,000G）で、店番・接客中は売値+20％、森の採集では幸運でレア素材が出やすくなります。</li>
             <li>・カードのボタンで、キャラごとに役割を指示できます。「店番専任」は森や屋外の建築には行かず、店内を歩き回りながらお客さんを待ち、接客・レジ対応・調合だけを行います。</li>
             <li>・マップ上の魔理沙やアリスを直接クリックすると、反応してツッコミを入れます。</li>
-            <li>・数字キー <span class="mono">1〜8</span> でツール切替（建築タブに戻ります）、<span class="mono">C</span> キーで制作タブ、<span class="mono">I</span> キーで投資・強化タブ、<span class="mono">R</span> キーで仲間募集タブの切替、<span class="mono">Space</span> キーで速度切替（1x / 2x）ができます。</li>
+            <li>・数字キー <span class="mono">1〜6</span> でツール切替（建築タブに戻ります）、<span class="mono">C</span> キーで制作タブ、<span class="mono">I</span> キーで投資・強化タブ、<span class="mono">R</span> キーで仲間募集タブの切替、<span class="mono">Space</span> キーで速度切替（1x / 2x）ができます。</li>
           </ul>
         </div>
         <div>
@@ -1842,7 +1897,10 @@
       flowerbed: { label: 'お花畑プランター', wood: 0, mushroom: 0, money: 250, buildTime: 1.6 },
       farm:      { label: '魔法の畑', wood: 2, mushroom: 0, money: 0, buildTime: 2.2 },
       well:      { label: '森の小さな井戸', wood: 4, mushroom: 0, money: 0, buildTime: 3.4 },
+      sapling:   { label: '魔法の苗木', wood: 0, mushroom: 1, money: 0, buildTime: 0 }, // 建物ではなく「若い木」を植える
     };
+    const SAPLING_GROW_TIME = 60.0; // 苗木が木に育つ秒数（井戸の近くなら2倍速）
+    const SAPLING_WELL_RADIUS = 6; // この距離（マス）以内に完成した井戸があると水やり効果
 
     const WOOD_PER_TREE = 2;
     const MUSH_PER_WILD = 1;
@@ -1855,8 +1913,13 @@
     // 商売・接客・商品ラインナップ・評判ランク・アップグレード定数
     // =========================================================================
     const INITIAL_MONEY = 1000;
-    const CUSTOMER_INTERVAL_MIN = 30.0;
-    const CUSTOMER_INTERVAL_MAX = 40.0;
+    const CUSTOMER_INTERVAL_MIN = 10.0; // 来店間隔の下限（秒）
+    const CUSTOMER_INTERVAL_MAX = 45.0; // 来店間隔の上限（秒）
+    const CUSTOMER_QUIET_CHANCE = 0.15; // 静かな時間帯（50〜75秒）が来る確率
+    const CUSTOMER_RUSH_CHANCE = 0.12; // 連れ立って来る確率（2〜3人）
+    const NAMED_RETURN_COOLDOWN = 30.0; // ネームドキャラが帰ってから再来店できるまでの秒数
+    const WALKOUT_REP_MIN = 10; // 怒って帰られたときの評判ペナルティ（pt）
+    const WALKOUT_REP_MAX = 15;
     const CUSTOMER_SIGN_MULT = 0.72;
     const CUSTOMER_WAIT_TIME = 32.0; // レジ到着後の待機時間（秒・クラフト注文の駆け引き用）
     const CUSTOMER_MAX_QUEUE = 3;
@@ -1965,10 +2028,12 @@
     ];
 
     const SHOP_RANKS = [
-      { level: 0, title: '無名の雑貨屋', minRep: 0, intervalMult: 1.0, vipMult: 1.0 },
-      { level: 1, title: '森の小さな魔法店', minRep: 5, intervalMult: 0.9, vipMult: 1.25 },
-      { level: 2, title: '幻想郷の人気店', minRep: 15, intervalMult: 0.78, vipMult: 1.6 },
-      { level: 3, title: '伝説の霧雨魔法店', minRep: 30, intervalMult: 0.66, vipMult: 2.0 },
+      // maxCust: そのランクで同時に来店できる人数の上限 / intMin・intMax: 来店間隔（秒）/ rush: 連れ立ち来店あり
+      // penMin・penMax: 待たせて怒って帰られたときの評判ペナルティ（序盤は軽く）
+      { level: 0, title: '無名の雑貨屋', minRep: 0, vipMult: 1.0, maxCust: 1, intMin: 35, intMax: 60, rush: false, penMin: 0, penMax: 0 },
+      { level: 1, title: '森の小さな魔法店', minRep: 5, vipMult: 1.25, maxCust: 2, intMin: 22, intMax: 45, rush: false, penMin: 5, penMax: 8 },
+      { level: 2, title: '幻想郷の人気店', minRep: 15, vipMult: 1.6, maxCust: 3, intMin: 14, intMax: 40, rush: true, penMin: 10, penMax: 15 },
+      { level: 3, title: '伝説の霧雨魔法店', minRep: 30, vipMult: 2.0, maxCust: 99, intMin: 10, intMax: 35, rush: true, penMin: 10, penMax: 15 },
     ];
 
     const UPGRADES = {
@@ -2056,7 +2121,15 @@
         vip: true,
         preferred: ['potion', 'elixir', 'herbtea', 'panacea'],
         borderColor: '#9b6ee8',
-        orderLines: ['実験用のポーションか万能薬を頼むわ'],
+        orderLines: ['実験用の薬を頼むわ'],
+        productLines: {
+          herbtea: ['読書のおともにハーブティーを頼むわ'],
+          panacea: ['万能薬をひとつ。研究に使うの'],
+        },
+        // 「AかB、どちらか」を頼むお客さん：アイコンが交互に表示され、在庫の多いほうを渡すと満足して帰る
+        orderPairs: [['potion', 'elixir']],
+        pairChance: 0.7,
+        pairOrderLines: ['実験用のポーションかエリクサー、どちらかを頼むわ'],
         buyLines: ['ふむ、魔理沙にしては上出来ね'],
         haggleChance: 0,
       },
@@ -2068,6 +2141,9 @@
         preferred: ['potion', 'elixir', 'soup', 'panacea'],
         borderColor: '#4db8ff',
         orderLines: ['あたいに最強の薬をよこせー！'],
+        productLines: {
+          soup: ['あたいにあったかいスープをよこせー！'],
+        },
         buyLines: ['うおっ、なんか体が光ってきたぞ！'],
         haggleChance: 0,
       },
@@ -2079,6 +2155,13 @@
         preferred: ['soup', 'herbtea', 'herbtea', 'dollkit', 'elixir', 'panacea'],
         borderColor: '#6d88b5',
         orderLines: ['お嬢様のお茶に合うハーブティーを'],
+        productLines: {
+          herbtea: ['お嬢様のお茶に合うハーブティーを'],
+          soup: ['お嬢様の夕食にスープをいただけるかしら'],
+          dollkit: ['人形用の道具を頂戴'],
+          elixir: ['お嬢様の薬にエリクサーを'],
+          panacea: ['万能薬をひとつお願いするわ'],
+        },
         buyLines: ['丁寧な仕事ね、チップを置いていくわ'],
         haggleChance: 0,
         tipRate: 1.3,
@@ -2090,7 +2173,16 @@
         vip: false,
         preferred: ['charcoal', 'charcoal', 'dollkit', 'herbtea', 'panacea'],
         borderColor: '#3fb084',
-        orderLines: ['やあ盟友！燃料炭か万能薬を分けてくれないか？'],
+        orderLines: ['やあ盟友！いいものを分けてくれないか？'],
+        productLines: {
+          charcoal: ['やあ盟友！燃料炭を分けてくれないか？'],
+          dollkit: ['河童の工作に使う道具を分けてくれ！'],
+          herbtea: ['やあ盟友！ハーブティーを一杯くれ！'],
+          panacea: ['万能薬があれば分けてくれないか？'],
+        },
+        orderPairs: [['charcoal', 'panacea']],
+        pairChance: 0.6,
+        pairOrderLines: ['やあ盟友！燃料炭か万能薬、どちらかを分けてくれないか？'],
         buyLines: ['いい取引だったよ！'],
         haggleChance: 0,
       },
@@ -2326,35 +2418,94 @@
     const REIMU_LUCK_CHOP = 0.18; // 木を切ったとき、木材+1
     const REIMU_LUCK_MUSHROOM = 0.28; // 野生キノコを採ったとき、薬草+1（レア素材）
 
+    // セリフは「今やっている行動」に合うものだけを使う（chop=伐採 / mushroom=キノコ採取 / pot=ポット収穫 / farm=畑の収穫
+    // buildStart=建築を始めるとき / build=建築が完成したとき / craft=調合を始めるとき / water=井戸で水汲み）
     const DIALOGUES = {
       reimu: {
-        gather: ['面倒くさいけど、お賽銭のためね', 'ついでに何か落ちてないかしら', 'ここ、いいものありそうじゃない'],
-        build: ['建てるのは任せたわよ…って私がやるの？', 'まあ、神社の修理で慣れてるけど'],
+        chop: ['面倒くさいけど、お賽銭のためね', '薪になりそうな木ね', 'ちょっと、倒れてこないでよ？'],
+        mushroom: ['ついでに何か落ちてないかしら', 'ここ、いいものありそうじゃない', 'これ、食べられるのかしら'],
+        pot: ['勝手に育ってくれるなんて便利ね', 'はいはい、収穫するわよ'],
+        farm: ['畑仕事も神社で慣れてるわ', 'よく育ったじゃない'],
+        buildStart: ['建てるのは任せたわよ…って私がやるの？', 'まあ、神社の修理で慣れてるけど'],
+        build: ['まあまあの出来ね', 'できたわよ。これで文句ないでしょ'],
         poke: ['ちょっと、なによ？', '賽銭なら歓迎よ'],
         sell: ['はい、お代はこちらにね', 'お賽銭…じゃなくてお会計よ', 'またのご利用をお待ちしてるわ'],
         craft: ['お祓いしてから混ぜると効くのよ', 'これ、ちゃんと売れるんでしょうね？', '適当でも大丈夫…たぶん'],
         water: ['水汲みは疲れるわねえ', 'ちゃんと育ちなさいよ'],
       },
       marisa: {
-        gather: ['いいキノコ発見だぜ！', 'これは魔法の実験に使えるな', 'ザクザクいくぜー！'],
-        build: ['おっ、いい感じに建ってきたな！', 'これで魔法店も安泰だぜ'],
+        chop: ['ザクザクいくぜー！', 'いい木材になりそうだぜ', 'よっしゃ、まとめて切るぜ！'],
+        mushroom: ['いいキノコ発見だぜ！', 'これは魔法の実験に使えるな', 'ふむ、いい香りがするぜ'],
+        pot: ['ポットのキノコ、いい育ちだぜ', '収穫の時間だぜ！'],
+        farm: ['畑の作物、実ったな！', '今日の収穫だぜ！'],
+        buildStart: ['よし、建てるぜ！', '腕の見せどころだぜ'],
+        build: ['おっ、いい感じに建ったな！', 'これで魔法店も安泰だぜ'],
         rest: ['ふぅ、ちょっと一休みだぜ〜', 'お茶でも飲むか…'],
         poke: ['なんだよ？'],
         sell: ['毎度ありだぜ！', 'いい買い物をしたな！'],
-        craft: ['いい感じに調合できてるぜ！', 'おいしくなーれっ！', '魔法のスパイスを足すぜ'],
-        water: ['おっ、畑が乾いてるな！', '井戸の水をたっぷりやるぜ〜', '元気に育てよーっ！'],
+        craft: ['調合開始だぜ！', 'おいしくなーれっ！', '魔法のスパイスを足すぜ'],
+        water: ['井戸の水をたっぷり汲むぜ〜', 'よいしょっ、水汲みだぜ！', '畑のために頑張るぜ！'],
       },
       alice: {
-        gather: ['魔法の森の素材ね', '丁寧に扱わないと', '上海、運ぶのを手伝って'],
-        build: ['人形の操縦と建築はお手の物よ', 'なかなか頑丈にできたわね'],
+        chop: ['丈夫そうな木ね', '上海、そっちを持って', '丁寧に切らないとね'],
+        mushroom: ['魔法の森の素材ね', '丁寧に扱わないと', 'きれいなキノコね'],
+        pot: ['ポットのキノコ、きれいに育ったわね', 'そっと収穫しましょう'],
+        farm: ['きれいに実ったわね', '上海、運ぶのを手伝って'],
+        buildStart: ['人形の操縦と建築はお手の物よ', '上海、お願いね'],
+        build: ['なかなか頑丈にできたわね', '完成よ。いい出来だわ'],
         rest: ['少し糸の調整をするわ…', '魔理沙、サボってないで働きなさいよ！'],
         poke: ['もう、くすぐったいわね！'],
         sell: ['お待たせしました', 'お買い上げありがとう', 'またいらっしゃいね'],
-        craft: ['配分は完璧よ', '丁寧に仕上げないとね', '上海、火加減を見てて'],
-        water: ['お水を汲んでいきましょう', '潤いが大事なのよね', 'きれいな薬草が育ちそうだわ'],
+        craft: ['配分は慎重にいきましょう', '丁寧に仕上げないとね', '上海、火加減を見てて'],
+        water: ['お水を汲んでいきましょう', '潤いが大事なのよね'],
       },
     };
 
+
+    // =========================================================================
+    // アップデート情報（画面右のパネルに表示）。新しい更新は配列の「先頭」に1ブロック足すだけ。
+    // items は短く端的に。tag: 'NEW'=今回の更新 / 'FIX'=調整・修正
+    // =========================================================================
+    const UPDATE_LOG = [
+      {
+        date: '12/22',
+        title: '序盤バランス・栽培の手応え',
+        items: [
+          { tag: 'FIX', text: '店内で休憩中に新しい指示を出すと、ワープせず店内を歩いて出口から向かうように' },
+          { tag: 'NEW', text: '何も植えていない畑だけをドラッグ選択すると、まとめて種まきできます' },
+          { tag: 'FIX', text: '畑の作物も自動収穫をやめました。実ったらクリックか範囲選択で収穫を指示' },
+          { tag: 'NEW', text: 'パチュリー・にとりの「AかB」注文：アイコンが交互に表示され、在庫の多いほうを渡して満足' },
+          { tag: 'FIX', text: 'お休み中のキャラが重ならないように。セリフも今の行動に合うものに調整' },
+          { tag: 'FIX', text: '建築メニューを整理。木の柵・魔法のランプ・お花畑は一旦お休み（置いてあるものは残ります）' },
+          { tag: 'NEW', text: '「採取・指示」をドラッグで範囲選択。範囲内の木・キノコ・育ったポットをまとめて予約' },
+          { tag: 'NEW', text: '魔法の苗木を追加。木を植えて育てられます（井戸の近くなら2倍速）' },
+          { tag: 'FIX', text: 'キノコ栽培ポットは自動回収をやめました。育ったら「採取・指示」でクリック' },
+          { tag: 'FIX', text: '序盤はお客さんがゆっくり来店。人気になるほど賑やかに' },
+          { tag: 'FIX', text: '無名の雑貨屋の間は、待たせて帰られても評判は下がりません' },
+        ],
+      },
+      {
+        date: '12/22',
+        title: 'お店の人の流れ',
+        items: [
+          { tag: 'NEW', text: '怒って帰られると評判ダウン。ランクが下がることも' },
+          { tag: 'FIX', text: '来店間隔にゆらぎ。静かな時間や、連れ立ち来店も' },
+          { tag: 'FIX', text: '同じネームドキャラは同時に1人だけ。帰宅後30秒は来ません' },
+          { tag: 'NEW', text: '待機中のキャラが散歩・読書・おしゃべり' },
+          { tag: 'FIX', text: '店番専任の人も商品を制作。接客は店番専任が担当' },
+        ],
+      },
+      {
+        date: '12/21',
+        title: '仲間と成長',
+        items: [
+          { tag: 'NEW', text: '仲間募集：博麗霊夢が加入（2,000G）' },
+          { tag: 'NEW', text: '投資・強化：店の拡張・陳列棚・ホウキ・人形' },
+          { tag: 'NEW', text: 'キャラごとのカードと優先度（店番専任など）' },
+          { tag: 'NEW', text: '制作タブ：商品をカテゴリ別に整理' },
+        ],
+      },
+    ];
 </script>
 <script>
 (() => {
@@ -2368,6 +2519,7 @@
     const indoorCtx = shopCanvas.getContext('2d');
     let ctx = outdoorCtx;
     const stageWrap = document.getElementById('stageWrap');
+    const twinStageEl = document.getElementById('twinStage');
     const interiorBonusLabelEl = document.getElementById('interiorBonusLabel');
     const woodCountEl = document.getElementById('woodCount');
     const mushroomCountEl = document.getElementById('mushroomCount');
@@ -2817,7 +2969,7 @@
         doorOpenOutdoor: 0,
         doorOpenIndoor: 0,
         customers: [],
-        customerTimer: CUSTOMER_INTERVAL_MIN + Math.random() * (CUSTOMER_INTERVAL_MAX - CUSTOMER_INTERVAL_MIN),
+        customerTimer: 35 + Math.random() * 25, // 最初のお客さんはゆっくり
         characters,
         fireflies,
         wisps,
@@ -2855,6 +3007,8 @@
                 y: r.y,
                 kind: r.kind,
                 marked: !!r.marked,
+                young: !!r.young,
+                growTimer: Number((r.growTimer || 0).toFixed(2)),
                 workProgress: Number((r.workProgress || 0).toFixed(4)),
                 variant: Number(r.variant.toFixed(4)),
                 scale: Number(r.scale.toFixed(4)),
@@ -2873,6 +3027,7 @@
                 buildTime: b.buildTime,
                 growTimer: Number((b.growTimer || 0).toFixed(3)),
                 ready: !!b.ready,
+                harvestMarked: !!b.harvestMarked,
                 harvestProgress: Number((b.harvestProgress || 0).toFixed(4)),
                 crop: b.crop || null,
                 watered: !!b.watered,
@@ -2974,7 +3129,9 @@
             kind: r.kind,
             x: r.x,
             y: r.y,
-            marked: !!r.marked,
+            marked: !!r.marked && !r.young,
+            young: !!r.young && r.kind === 'tree',
+            growTimer: Number.isFinite(r.growTimer) ? Math.max(0, r.growTimer) : 0,
             claimedBy: null,
             workProgress: Number.isFinite(r.workProgress) ? Math.max(0, Math.min(0.99, r.workProgress)) : 0,
             variant: Number.isFinite(r.variant) ? r.variant : 0.5,
@@ -3002,6 +3159,7 @@
             claimedBy: null,
             growTimer: Number.isFinite(b.growTimer) ? Math.max(0, b.growTimer) : 0,
             ready: !!b.ready,
+            harvestMarked: !!b.harvestMarked,
             harvestProgress: Number.isFinite(b.harvestProgress) ? Math.max(0, Math.min(0.99, b.harvestProgress)) : 0,
             crop: (b.crop && FARM_SEEDS[b.crop]) ? b.crop : null,
             watered: !!b.watered,
@@ -3151,7 +3309,7 @@
           doorOpenIndoor: 0,
           customers: [],
           customerTimer: Number.isFinite(Number(data.customerTimer))
-            ? Math.max(5, Math.min(CUSTOMER_INTERVAL_MAX, Number(data.customerTimer)))
+            ? Math.max(5, Math.min(75, Number(data.customerTimer)))
             : (CUSTOMER_INTERVAL_MIN + Math.random() * (CUSTOMER_INTERVAL_MAX - CUSTOMER_INTERVAL_MIN)),
           characters,
           fireflies: createDefaultFireflies(rand),
@@ -3397,8 +3555,10 @@
       return Math.max(0, Math.min(INVEST_MAX_LEVEL, Math.floor(v) || 0));
     }
 
-    function getMaxCustomers(lv = getInvestLevel('expand')) {
-      return CUSTOMER_MAX_QUEUE + lv;
+    // lv を渡したときは「店舗拡張だけの上限」（表示用）、渡さないときは評判ランクの上限も加味した実際の上限
+    function getMaxCustomers(lv) {
+      if (lv !== undefined) return CUSTOMER_MAX_QUEUE + lv;
+      return Math.min(CUSTOMER_MAX_QUEUE + getInvestLevel('expand'), getShopRank().maxCust);
     }
 
     function getIndoorUnlock(lv = getInvestLevel('expand')) {
@@ -3527,10 +3687,21 @@
     }
 
     function getCustomerInterval() {
-      const base = CUSTOMER_INTERVAL_MIN + Math.random() * (CUSTOMER_INTERVAL_MAX - CUSTOMER_INTERVAL_MIN);
       const rank = getShopRank();
+      // 連れ立って来るラッシュ（ランク2以上）：すぐ次のお客さんが続く
+      if (state && state.rushLeft > 0) {
+        state.rushLeft--;
+        return 2.5 + Math.random() * 3.0;
+      }
+      if (state && rank.rush && Math.random() < CUSTOMER_RUSH_CHANCE) {
+        state.rushLeft = Math.random() < 0.5 ? 1 : 2;
+        return 2.5 + Math.random() * 3.0;
+      }
+      // ランクごとの間隔（序盤はゆっくり）＋ランク1以上はたまに静かな時間
+      let base = rank.intMin + Math.random() * (rank.intMax - rank.intMin);
+      if (rank.level >= 1 && Math.random() < CUSTOMER_QUIET_CHANCE) base = rank.intMax + 8 + Math.random() * 20;
       const signMult = state && state.upgrades && state.upgrades.sign ? CUSTOMER_SIGN_MULT : 1.0;
-      return Math.max(13.0, base * rank.intervalMult * signMult);
+      return Math.max(8.0, base * signMult);
     }
 
     function getProductSvg(productId) {
@@ -3936,14 +4107,25 @@
 
     function pickCustomerType() {
       const rank = getShopRank();
-      const weights = CUSTOMER_TYPES.map((t) => t.weight * (t.vip ? rank.vipMult : 1.0) * (t.id === 'reimu' && isRecruited('reimu') ? 0 : 1));
+      if (!state.namedCooldown) state.namedCooldown = {};
+      const weights = CUSTOMER_TYPES.map((t) => {
+        let w = t.weight * (t.vip ? rank.vipMult : 1.0);
+        if (isRecruited(t.id)) return 0; // すでに仲間として店にいるキャラは来店しない
+        if (t.id !== 'customer_fairy') {
+          // ネームドキャラ：画面に同時に2人出さない／帰ってから一定時間は出ない
+          if (state.customers.some((c) => c.typeId === t.id)) return 0;
+          if ((state.namedCooldown[t.id] || 0) > 0) return 0;
+        }
+        return w;
+      });
       const total = weights.reduce((acc, w) => acc + w, 0);
+      if (total <= 0) return CUSTOMER_TYPES.find((t) => t.id === 'customer_fairy') || CUSTOMER_TYPES[CUSTOMER_TYPES.length - 1];
       let r = Math.random() * total;
       for (let i = 0; i < CUSTOMER_TYPES.length; i++) {
         r -= weights[i];
-        if (r <= 0) return CUSTOMER_TYPES[i];
+        if (r <= 0 && weights[i] > 0) return CUSTOMER_TYPES[i];
       }
-      return CUSTOMER_TYPES[0];
+      return CUSTOMER_TYPES.find((t) => t.id === 'customer_fairy') || CUSTOMER_TYPES[CUSTOMER_TYPES.length - 1];
     }
 
     function spawnCustomer(manual = false) {
@@ -3958,7 +4140,12 @@
       }
 
       const type = pickCustomerType();
-      const productId = type.preferred[Math.floor(Math.random() * type.preferred.length)];
+      let productId = type.preferred[Math.floor(Math.random() * type.preferred.length)];
+      let altProducts = null;
+      if (type.orderPairs && Math.random() < (type.pairChance ?? 0.7)) {
+        altProducts = [...type.orderPairs[Math.floor(Math.random() * type.orderPairs.length)]];
+        productId = altProducts.reduce((best, id) => (getProductStock(id) > getProductStock(best) ? id : best), altProducts[0]);
+      }
       const slot = CUSTOMER_SLOTS[slotIndex];
 
       // 画面端（左・右・下）から登場
@@ -3981,6 +4168,8 @@
         name: type.name,
         borderColor: type.borderColor,
         productId,
+        altProducts, // 「AかB」注文のときだけ配列（productId は在庫の多いほうに自動で決まる）
+        altClock: 0,
         slotIndex,
         location: 'outdoor', // 'outdoor' | 'indoor'
         x: sx,
@@ -4414,7 +4603,36 @@
       saveGame();
     }
 
+    // 「AかB」の注文：在庫のあるほうを渡す（両方あるなら在庫が多いほう）。表示アイコンはゆっくり交互に切り替える
+    const ALT_SWITCH_SEC = 1.7;
+    function updateAltOrder(c) {
+      c.altClock = (c.altClock || 0) + rawDtLast;
+      const n = c.altProducts.length;
+      c.displayProductId = c.altProducts[Math.floor(c.altClock / ALT_SWITCH_SEC) % n];
+      const ph = c.altClock % ALT_SWITCH_SEC;
+      c.altAlpha = Math.max(0.15, Math.min(1, ph / 0.22, (ALT_SWITCH_SEC - ph) / 0.22));
+      let best = null;
+      let bestStock = 0;
+      for (const id of c.altProducts) {
+        const st = getProductStock(id);
+        if (st > bestStock || (st === bestStock && st > 0 && id === c.productId)) {
+          best = id;
+          bestStock = st;
+        }
+      }
+      if (best) c.productId = best;
+    }
+
+    function isOrderBeingCrafted(c) {
+      return c.altProducts ? c.altProducts.some((id) => isProductBeingCrafted(id)) : isProductBeingCrafted(c.productId);
+    }
+
     function updateCustomers(dt) {
+      if (state.namedCooldown) {
+        for (const k of Object.keys(state.namedCooldown)) {
+          if (state.namedCooldown[k] > 0) state.namedCooldown[k] = Math.max(0, state.namedCooldown[k] - dt);
+        }
+      }
       // 定期来店タイマー（満席でない時にカウント）
       const activeCount = state.customers.filter((c) => c.state !== 'leaving' && c.state !== 'leavingIndoor').length;
       if (activeCount < getMaxCustomers()) {
@@ -4430,6 +4648,7 @@
           c.bubble.timer -= rawDtLast;
           if (c.bubble.timer <= 0) c.bubble = null;
         }
+        if (c.altProducts) updateAltOrder(c);
 
         if (c.state === 'walking') {
           // 屋外：森の端から霧雨魔法店の扉へ向かう
@@ -4512,8 +4731,11 @@
             c.dir = 'up';
             const type = CUSTOMER_TYPES.find((t) => t.id === c.typeId);
             if (type && type.orderLines.length > 0) {
+              const lines = (c.altProducts && type.pairOrderLines)
+                ? type.pairOrderLines
+                : ((type.productLines && type.productLines[c.productId]) || type.orderLines);
               c.bubble = {
-                text: type.orderLines[Math.floor(Math.random() * type.orderLines.length)],
+                text: lines[Math.floor(Math.random() * lines.length)],
                 timer: 3.4,
                 maxTimer: 3.4,
               };
@@ -4535,7 +4757,7 @@
           const assignedClerk = c.claimedBy ? state.characters.find((ch) => ch.id === c.claimedBy) : null;
           const clerkOnWay = assignedClerk && assignedClerk.task && assignedClerk.task.type === 'serve' && assignedClerk.task.customerId === c.id;
           if (!clerkOnWay) {
-            const brewingNow = isProductBeingCrafted(c.productId);
+            const brewingNow = isOrderBeingCrafted(c);
             c.waitTimer -= dt * (brewingNow ? 0.45 : 1.0);
           }
           if (c.waitTimer <= 0) {
@@ -4565,7 +4787,25 @@
             };
             Sound.rest();
             const prod = PRODUCTS[c.productId];
-            showToast(`${c.name}は「${prod.label}」が品切れで帰ってしまいました`, true);
+            const prevRank = getShopRank();
+            // 無名の雑貨屋の間はペナルティなし、ランク1は軽め、ランク2以上は本格的
+            const penalty = prevRank.penMin + Math.floor(Math.random() * (prevRank.penMax - prevRank.penMin + 1));
+            state.reputation = Math.max(0, Math.floor(state.reputation ?? 0) - penalty);
+            const newRank = getShopRank();
+            c.bubble = { text: 'いつまで待たせるのよ！', timer: 3.1, maxTimer: 3.1 };
+            if (penalty > 0) {
+              addIndoorPopup(c.x, c.y - 0.9, `評判 -${penalty}`, '#ff8a8a');
+              addPopup(SHOP_DOOR.x + 0.5, SHOP_DOOR.y - 0.85, `評判 -${penalty}`, '#ff8a8a');
+            }
+            if (penalty === 0) {
+              showToast(`${c.name}は「${prod.label}」を待ちきれず帰りました…（まだ無名なので評判は下がりません）`, true);
+            } else if (newRank.level < prevRank.level) {
+              showToast(`${c.name}が怒って帰ってしまいました…評判 -${penalty}。お店ランクが「${newRank.title}」に下がりました`, true);
+            } else {
+              showToast(`${c.name}が「${prod.label}」を待ちきれず怒って帰りました…評判 -${penalty}`, true);
+            }
+            syncShopUI();
+            saveGame();
           }
         } else if (c.state === 'leavingIndoor') {
           // 店内：満足して入り口ドアへ歩いて外へ出る
@@ -4596,6 +4836,10 @@
           const dist = Math.hypot(dx, dy);
           const speed = c.sad ? 1.85 : 2.15;
           if (dist <= speed * dt + 0.12) {
+            if (c.typeId !== 'customer_fairy') {
+              if (!state.namedCooldown) state.namedCooldown = {};
+              state.namedCooldown[c.typeId] = NAMED_RETURN_COOLDOWN;
+            }
             state.customers.splice(i, 1);
             continue;
           }
@@ -4698,6 +4942,16 @@
           btn.classList.toggle('active', btn.dataset.priority === prio);
         });
       }
+    }
+
+    function isNearBuiltWell(x, y) {
+      for (let wy = Math.max(0, y - SAPLING_WELL_RADIUS); wy <= Math.min(ROWS - 1, y + SAPLING_WELL_RADIUS); wy++) {
+        for (let wx = Math.max(0, x - SAPLING_WELL_RADIUS); wx <= Math.min(COLS - 1, x + SAPLING_WELL_RADIUS); wx++) {
+          const b = state.grid[wy][wx].building;
+          if (b && b.built && b.kind === 'well' && Math.abs(wx - x) + Math.abs(wy - y) <= SAPLING_WELL_RADIUS) return true;
+        }
+      }
+      return false;
     }
 
     function refreshToolAffordability() {
@@ -4851,7 +5105,7 @@
               y,
               dist: Math.abs(x - sx) + Math.abs(y - sy),
             });
-          } else if (b && b.built && b.kind === 'pot' && b.ready && (!b.claimedBy || b.claimedBy === ch.id)) {
+          } else if (b && b.built && b.kind === 'pot' && b.ready && b.harvestMarked && (!b.claimedBy || b.claimedBy === ch.id)) {
             potTasks.push({
               type: 'harvestPot',
               x,
@@ -4859,7 +5113,7 @@
               dist: Math.abs(x - sx) + Math.abs(y - sy),
             });
           } else if (b && b.built && b.kind === 'farm' && b.crop && (!b.claimedBy || b.claimedBy === ch.id)) {
-            if (b.ready) {
+            if (b.ready && b.harvestMarked) {
               potTasks.push({
                 type: 'harvestFarm',
                 x,
@@ -4882,7 +5136,7 @@
           }
 
           const r = cell.resource;
-          if (r && r.marked && (!r.claimedBy || r.claimedBy === ch.id)) {
+          if (r && r.marked && !r.young && (!r.claimedBy || r.claimedBy === ch.id)) {
             gatherTasks.push({
               type: r.kind === 'tree' ? 'chop' : 'wildMushroom',
               x,
@@ -5118,9 +5372,11 @@
       if (seedPickerEl) seedPickerEl.classList.remove('open');
     }
 
-    function openSeedPicker(tx, ty) {
+    function openSeedPicker(tx, ty, multi = null) {
       if (!seedPickerEl) return;
-      seedPickerTarget = { x: tx, y: ty };
+      seedPickerTarget = { x: tx, y: ty, multi };
+      const titleEl = seedPickerEl.querySelector('.seed-picker-title');
+      if (titleEl) titleEl.textContent = multi ? `${multi.length}枚の畑にまとめて植える種を選んでね` : '植える種を選んでね';
       if (seedOptionHerbBtn) {
         seedOptionHerbBtn.disabled = state.resources.wood < FARM_SEEDS.herb.costWood;
       }
@@ -5137,35 +5393,68 @@
       Sound.select();
     }
 
-    function plantFarmSeed(seedId) {
-      if (!state || !seedPickerTarget || !FARM_SEEDS[seedId]) return;
-      const { x, y } = seedPickerTarget;
-      closeSeedPicker();
-      if (!inBounds(x, y)) return;
+    // 1枚の畑に種をまく。結果: 'ok' | 'busy'（すでに植わっている）| 'nowood' | 'invalid'
+    function plantSeedAt(x, y, seedId, quiet) {
+      if (!inBounds(x, y)) return 'invalid';
       const b = state.grid[y][x].building;
-      if (!b || !b.built || b.kind !== 'farm') return;
-      if (b.crop) {
-        showToast('すでに種が植えられています');
-        return;
-      }
+      if (!b || !b.built || b.kind !== 'farm') return 'invalid';
+      if (b.crop) return 'busy';
       const seed = FARM_SEEDS[seedId];
-      if (state.resources.wood < seed.costWood) {
-        Sound.error();
-        showToast(`木材が足りません（木材${seed.costWood} 必要）`, true);
-        return;
-      }
+      if (state.resources.wood < seed.costWood) return 'nowood';
       state.resources.wood -= seed.costWood;
       b.crop = seedId;
       b.growTimer = 0;
       b.ready = false;
+      b.harvestMarked = false;
       b.watered = false;
       b.needsWater = false;
       b.waterProgress = 0;
       b.harvestProgress = 0;
       b.popScale = 0.86;
+      spawnBurst(x + 0.5, y + 0.45, quiet ? 5 : 10, seedId === 'herb' ? ['#a6ea78', '#e6ffc7', '#ffd966'] : ['#7ee8c7', '#e6fff7', '#ffd966'], 1.4, 2.4, true);
+      if (!quiet) addPopup(x + 0.5, y + 0.15, `${seed.shortLabel}の種をまいた！`, seedId === 'herb' ? '#c8ff9e' : '#9effdf');
+      return 'ok';
+    }
+
+    function plantFarmSeed(seedId) {
+      if (!state || !seedPickerTarget || !FARM_SEEDS[seedId]) return;
+      const { x, y, multi } = seedPickerTarget;
+      closeSeedPicker();
+      const seed = FARM_SEEDS[seedId];
+      if (multi && multi.length > 0) {
+        // 範囲選択した空の畑へ、木材が足りる限りまとめて植える
+        let planted = 0;
+        let short = 0;
+        for (const f of multi) {
+          const r = plantSeedAt(f.x, f.y, seedId, true);
+          if (r === 'ok') planted++;
+          else if (r === 'nowood') short++;
+        }
+        if (planted === 0) {
+          Sound.error();
+          showToast(`木材が足りません（1枚につき木材${seed.costWood} 必要）`, true);
+          return;
+        }
+        Sound.place();
+        showToast(short > 0
+          ? `${planted}枚に「${seed.shortLabel}」の種をまきました（木材不足で残り${short}枚は空のまま）`
+          : `${planted}枚の畑に「${seed.shortLabel}」の種をまきました！`);
+        syncResourceUI();
+        saveGame();
+        return;
+      }
+      const r = plantSeedAt(x, y, seedId, false);
+      if (r === 'busy') {
+        showToast('すでに種が植えられています');
+        return;
+      }
+      if (r === 'nowood') {
+        Sound.error();
+        showToast(`木材が足りません（木材${seed.costWood} 必要）`, true);
+        return;
+      }
+      if (r !== 'ok') return;
       Sound.place();
-      spawnBurst(x + 0.5, y + 0.45, 10, seedId === 'herb' ? ['#a6ea78', '#e6ffc7', '#ffd966'] : ['#7ee8c7', '#e6fff7', '#ffd966'], 1.4, 2.4, true);
-      addPopup(x + 0.5, y + 0.15, `${seed.shortLabel}の種をまいた！`, seedId === 'herb' ? '#c8ff9e' : '#9effdf');
       showToast(`「${seed.label}」を植えました！少し待つと水やりサインが出ます`);
       syncResourceUI();
       saveGame();
@@ -5187,6 +5476,14 @@
       const cell = state.grid[ty][tx];
 
       if (currentTool === 'gather') {
+        if (cell.resource && cell.resource.young) {
+          if (!isDrag) {
+            const spd = isNearBuiltWell(tx, ty) ? 2 : 1;
+            const rem = Math.max(0, Math.ceil((SAPLING_GROW_TIME - (cell.resource.growTimer || 0)) / spd));
+            showToast(`苗木を育成中… あと ${rem}秒${spd === 2 ? '（井戸の水で2倍速！）' : ''}`);
+          }
+          return;
+        }
         if (cell.resource) {
           const desired = isDrag ? dragMarkTarget : !cell.resource.marked;
           if (!isDrag) dragMarkTarget = desired;
@@ -5212,9 +5509,34 @@
           }
           saveGame();
 
+        } else if (isHarvestableBuilding(cell.building)) {
+          // 育ったポット・畑：クリック／ドラッグで収穫を指示（もう一度クリックで取り消し）
+          const pb = cell.building;
+          const desired = isDrag ? dragMarkTarget : !pb.harvestMarked;
+          if (!isDrag) dragMarkTarget = desired;
+          if (desired === null || desired === undefined || !!pb.harvestMarked === desired) return;
+          pb.harvestMarked = desired;
+          if (desired) {
+            Sound.select();
+            spawnBurst(tx + 0.5, ty + 0.5, 5, ['#7ee8c7', '#e6fff7'], 0.9, 2.2, true);
+            if (!isDrag) showToast('収穫を指示しました');
+          } else {
+            Sound.cancel();
+            if (pb.claimedBy) {
+              const ch = state.characters.find((c) => c.id === pb.claimedBy);
+              if (ch && ch.task && ch.task.x === tx && ch.task.y === ty) {
+                ch.task = null;
+                ch.path = [];
+                ch.state = 'idle';
+                ch.statusText = '待機中';
+              }
+              pb.claimedBy = null;
+            }
+          }
+          saveGame();
         } else if (!isDrag && cell.building && cell.building.built && cell.building.kind === 'pot') {
           if (cell.building.ready) {
-            showToast('まもなく収穫に向かいます');
+            showToast('育ったキノコ（クリックで収穫を指示）');
           } else {
             const rem = Math.max(0, Math.ceil(POT_GROW_TIME - cell.building.growTimer));
             showToast(`栽培中… あと ${rem}秒`);
@@ -5224,7 +5546,7 @@
           if (!b.crop) {
             openSeedPicker(tx, ty);
           } else if (b.ready) {
-            showToast('まもなく収穫に向かいます');
+            showToast('実りました（クリックで収穫を指示）');
           } else if (b.needsWater && !b.watered) {
             const hasWell = !!findNearestBuiltWell(tx, ty);
             showToast(hasWell ? '水やり待ちです！井戸から水を汲みに行きます' : '「森の小さな井戸」を建てると自動で水やりします！', !hasWell);
@@ -5307,7 +5629,16 @@
       if (cell.resource || cell.building) {
         if (!isDrag) {
           Sound.error();
-          showToast('ここには建築できません', true);
+          showToast(currentTool === 'sapling' ? 'ここには植えられません' : 'ここには建築できません', true);
+        }
+        return;
+      }
+
+      // 苗木：お店の前の広場には植えられない（通り道をふさがない）
+      if (currentTool === 'sapling' && tx >= 9 && tx <= 15 && ty >= 6 && ty <= 12) {
+        if (!isDrag) {
+          Sound.error();
+          showToast('お店の前の広場には植えられません', true);
         }
         return;
       }
@@ -5331,6 +5662,28 @@
       state.resources.mushroom -= needMush;
       state.money -= needMoney;
       if (needMoney > 0) bumpResourceUI('money');
+      if (currentTool === 'sapling') {
+        cell.resource = {
+          kind: 'tree', x: tx, y: ty, marked: false, claimedBy: null, workProgress: 0,
+          variant: Math.random(), shake: 0, scale: 0.9 + Math.random() * 0.22, phase: Math.random() * Math.PI * 2,
+          young: true, growTimer: 0,
+        };
+        for (const ch of state.characters) {
+          if (!ch.indoor && Math.floor(ch.x) === tx && Math.floor(ch.y) === ty) {
+            const safe = findNearestWalkable(tx, ty);
+            ch.x = safe.x + 0.5;
+            ch.y = safe.y + 0.5;
+          }
+        }
+        Sound.place();
+        spawnBurst(tx + 0.5, ty + 0.5, 8, ['#6ac47e', '#b8f0b0', '#fff3c4'], 1.1, 2.3, true);
+        addPopup(tx + 0.5, ty + 0.1, '苗木を植えた！', '#c8ff9e');
+        if (!isDrag) showToast('魔法の苗木を植えました。時間がたつと木に育ちます（井戸の近くなら2倍速）');
+        bumpResourceUI('mushroom');
+        syncResourceUI();
+        saveGame();
+        return;
+      }
       cell.building = {
         id: state.uidCounter++,
         kind: currentTool,
@@ -5462,8 +5815,21 @@
         for (let x = 0; x < COLS; x++) {
           const cell = state.grid[y][x];
           if (cell.resource) {
-            if (cell.resource.kind === 'tree') treeCount++;
-            else wildMushCount++;
+            if (cell.resource.kind === 'tree') {
+              if (cell.resource.young) {
+                const yr = cell.resource;
+                yr.growTimer = (yr.growTimer || 0) + dt * (isNearBuiltWell(x, y) ? 2 : 1);
+                if (yr.growTimer >= SAPLING_GROW_TIME) {
+                  yr.young = false;
+                  yr.growTimer = 0;
+                  spawnBurst(x + 0.5, y + 0.4, 12, ['#6ac47e', '#b8f0b0', '#fff3c4'], 1.4, 2.6, true);
+                  addPopup(x + 0.5, y - 0.2, '立派な木に育った！', '#c8ff9e');
+                  saveGame();
+                }
+              } else {
+                treeCount++;
+              }
+            } else wildMushCount++;
             if (cell.resource.shake > 0) {
               cell.resource.shake = Math.max(0, cell.resource.shake - dt * 4.5);
             }
@@ -5478,7 +5844,9 @@
               if (b.growTimer >= POT_GROW_TIME) {
                 b.growTimer = POT_GROW_TIME;
                 b.ready = true;
+                b.harvestMarked = false; // 自動では回収しない：「採取・指示」でクリックしたときだけ収穫に向かう
                 spawnBurst(x + 0.5, y + 0.35, 8, ['#7ee8c7', '#e6fff7', '#f0b849'], 1.2, 2.5, true);
+                addPopup(x + 0.5, y - 0.1, 'キノコが育った！', '#b6ffe8');
                 saveGame();
               }
             } else if (b.built && b.kind === 'farm' && b.crop && !b.ready) {
@@ -5493,7 +5861,9 @@
                 if (b.growTimer >= seed.growTime) {
                   b.growTimer = seed.growTime;
                   b.ready = true;
+                  b.harvestMarked = false; // 自動では収穫しない：「採取・指示」でクリック／範囲選択したときだけ
                   b.needsWater = false;
+                  addPopup(x + 0.5, y - 0.1, `${seed.shortLabel}が実った！`, b.crop === 'herb' ? '#d4ffb0' : '#b6ffe8');
                   const burstCols = b.crop === 'herb'
                     ? ['#a6ea78', '#fff5b8', '#7ee8c7']
                     : ['#7ee8c7', '#e6fff7', '#f0b849'];
@@ -5555,6 +5925,7 @@
         updateCharacter(ch, dt);
         updateStatusLabel(ch);
       }
+      separateIdleCharacters(dt);
       syncCharacterUI();
       syncShopUI();
 
@@ -5681,6 +6052,420 @@
       return ch.path.length === 0;
     }
 
+    // =========================================================================
+    // 待機中の気ままな過ごし方（ピタッと止まらない）
+    // 仕事がないキャラは「お庭を散歩」「本を読む」「仲間とおしゃべり」「店内の本棚や調合釜をのぞく」
+    // を気ままに繰り返す。状態は ch.leisure（保存しない一時データ）に持ち、仕事が入れば即終了。
+    // 新キャラのセリフは LEISURE_LINES にIDで1項目足すだけ（無ければ default を使う）。
+    // =========================================================================
+    const LEISURE_LINES = {
+      marisa: {
+        read: ['この魔導書、なかなか面白いぜ', 'ふむふむ…新しい魔法のヒントだな', '（パラパラ…）'],
+        look: ['いい天気だぜ', 'ふぁ〜あ、ひと休みだ', '次は何を作ろうかな'],
+        meet: ['よっ、調子はどうだ？', 'サボってないか〜？', 'あとで一緒にキノコ狩りだぜ'],
+        reply: ['まあまあだな！', 'お前こそな〜', 'おう！'],
+        shelf: ['この本、借りていくぜ…死ぬまで', '魔導書の並びを直しておくか'],
+        cauldron: ['釜の火加減よし、だぜ', 'いい匂いがするな'],
+      },
+      alice: {
+        read: ['この人形の本、参考になるわ', '（静かに読書中…）', 'ふふ、いい糸の使い方ね'],
+        look: ['お庭のお花、きれいね', '上海、ちょっと休憩よ', '風が気持ちいいわ'],
+        meet: ['あら、休憩中？', 'お茶でもいかが？', '次の仕事、手伝ってあげるわ'],
+        reply: ['ええ、少しだけね', 'いただくわ', '頼りにしてるわ'],
+        shelf: ['本の並びが乱れてるわね', 'この魔導書、魔理沙のじゃないわよね…？'],
+        cauldron: ['釜の中、焦げてないかしら', '調合の材料を確認しておくわ'],
+      },
+      reimu: {
+        read: ['ふぁ〜…文字を見ると眠くなるわね', '（ぼんやり読書中…）'],
+        look: ['のどかねぇ', 'お茶が飲みたいわ', 'お賽銭、増えてないかしら'],
+        meet: ['ねえ、お茶にしない？', 'ちゃんと働いてる？', 'のんびりしましょ'],
+        reply: ['いいわね', '働いてるわよ、たぶん', 'そうね〜'],
+        shelf: ['難しそうな本ばっかりね', '魔理沙の本、どこから持ってきたのかしら'],
+        cauldron: ['ぐつぐつ言ってる…', 'これ、食べられるのかしら'],
+      },
+      default: {
+        read: ['（本を読んでいる…）'],
+        look: ['ひと休み〜', 'いい天気'],
+        meet: ['やあ、休憩中？'],
+        reply: ['うん！'],
+        shelf: ['いろんな本があるなあ'],
+        cauldron: ['ぐつぐつ…'],
+      },
+    };
+    const LEISURE_STATUS = {
+      think: 'ひと休み中', stroll: 'お庭を散歩中', look: 'ひと休み中', read: '読書中',
+      toFriend: '仲間のところへ', chat: 'おしゃべり中', toShop: '店内へ移動中', indoor: '店内でぶらぶら',
+    };
+    const LEISURE_BADGE = {
+      think: '待機中', stroll: '散歩中', look: '待機中', read: '読書中',
+      toFriend: '散歩中', chat: 'おしゃべり中', toShop: '散歩中', indoor: '店内でぶらぶら',
+    };
+    const LEISURE_WALK_MULT = 0.55; // ゆっくり歩く
+    // 店内でのぞきに行く場所（本棚・薬棚・調合釜のそば）
+    const LEISURE_INDOOR_SPOTS = [
+      { x: 2.3, y: 3.6, kind: 'shelf', dir: 'up' },
+      { x: 3.1, y: 3.7, kind: 'shelf', dir: 'up' },
+      { x: 9.0, y: 4.3, kind: 'cauldron', dir: 'right' },
+      { x: 8.6, y: 3.7, kind: 'cauldron', dir: 'up' },
+    ];
+
+    function leisureLine(ch, kind) {
+      const set = LEISURE_LINES[ch.id] || LEISURE_LINES.default;
+      const lines = set[kind] || LEISURE_LINES.default[kind] || [];
+      return lines.length ? lines[Math.floor(Math.random() * lines.length)] : null;
+    }
+
+    function leisureSay(ch, kind, chance = 1) {
+      if (Math.random() > chance || ch.bubble) return;
+      const text = leisureLine(ch, kind);
+      if (text) ch.bubble = { text, timer: 3.0, maxTimer: 3.0 };
+    }
+
+    function setLeisurePhase(ch, phase, timer = 0) {
+      const L = ch.leisure;
+      L.phase = phase;
+      L.timer = timer;
+      L.moving = phase === 'stroll' || phase === 'toFriend' || phase === 'toShop';
+      ch.statusText = LEISURE_STATUS[phase] || '待機中';
+    }
+
+    // お庭（霧雨魔法店のまわり・花壇やランプのそば）で歩いて行ける場所を選ぶ
+    function pickGardenTile(ch) {
+      const sx = Math.max(0, Math.min(COLS - 1, Math.floor(ch.x)));
+      const sy = Math.max(0, Math.min(ROWS - 1, Math.floor(ch.y)));
+      const cands = [];
+      for (let y = SHOP_MIN_Y - 1; y <= SHOP_DOOR.y + 4; y++) {
+        for (let x = SHOP_MIN_X - 4; x <= SHOP_MAX_X + 4; x++) {
+          if (!isWalkable(x, y)) continue;
+          if (x === sx && y === sy) continue;
+          // 他のキャラのいる（向かっている）場所とは重ならないように
+          if (state.characters.some((o) => o !== ch && !o.indoor && Math.hypot(o.x - (x + 0.5), o.y - (y + 0.5)) < 1.1)) continue;
+          let w = 1;
+          for (let yy = y - 1; yy <= y + 1; yy++) {
+            for (let xx = x - 1; xx <= x + 1; xx++) {
+              const b = inBounds(xx, yy) ? state.grid[yy][xx].building : null;
+              if (b && b.built && (b.kind === 'flowerbed' || b.kind === 'lamp')) w += 2;
+            }
+          }
+          cands.push({ x, y, w });
+        }
+      }
+      for (let k = 0; k < 6 && cands.length > 0; k++) {
+        const total = cands.reduce((a, c) => a + c.w, 0);
+        let r = Math.random() * total;
+        let idx = 0;
+        for (; idx < cands.length - 1; idx++) { r -= cands[idx].w; if (r <= 0) break; }
+        const goal = cands.splice(idx, 1)[0];
+        const path = findPath(sx, sy, [goal]);
+        if (path && path.length > 0 && path.length <= 14) return path;
+      }
+      return null;
+    }
+
+    function chooseNextLeisure(ch) {
+      const L = ch.leisure;
+      const sx = Math.max(0, Math.min(COLS - 1, Math.floor(ch.x)));
+      const sy = Math.max(0, Math.min(ROWS - 1, Math.floor(ch.y)));
+      const r = Math.random();
+
+      // 仲間（同じく手の空いている外のキャラ）に顔を見せに行く
+      if (r < 0.22 && (L.meetCooldown ?? 0) <= 0) {
+        const friend = state.characters.find((o) => o !== ch && o.state === 'idle' && o.leisure && !o.indoor
+          && (o.leisure.phase === 'look' || o.leisure.phase === 'read' || o.leisure.phase === 'think'));
+        if (friend) {
+          const fx = Math.floor(friend.x);
+          const fy = Math.floor(friend.y);
+          const goals = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+            .map(([dx, dy]) => ({ x: fx + dx, y: fy + dy }))
+            .filter((g) => isWalkable(g.x, g.y));
+          const path = goals.length ? findPath(sx, sy, goals) : null;
+          if (path && path.length <= 16) {
+            L.path = path;
+            L.friendId = friend.id;
+            // 相手には少し待っていてもらう
+            friend.leisure.timer = Math.max(friend.leisure.timer, path.length * 0.9 + 1.5);
+            setLeisurePhase(ch, 'toFriend');
+            return;
+          }
+        }
+      }
+      // 店内の本棚や調合釜をのぞきに行く
+      if (r < 0.5 && (L.shopCooldown ?? 0) <= 0) {
+        const path = findPath(sx, sy, SHOP_DROPOFF_TILES);
+        if (path !== null && path.length <= 18) {
+          L.path = path;
+          setLeisurePhase(ch, 'toShop');
+          return;
+        }
+      }
+      // お庭をゆっくり散歩
+      const path = pickGardenTile(ch);
+      if (path) {
+        L.path = path;
+        setLeisurePhase(ch, 'stroll');
+        return;
+      }
+      setLeisurePhase(ch, 'look', 2.0 + Math.random() * 2.0);
+    }
+
+    function enterLeisureIndoor(ch) {
+      const L = ch.leisure;
+      L.indoor = true;
+      L.indoorTime = 9 + Math.random() * 7;
+      L.exiting = false;
+      ch.indoor = true;
+      ch.indoorX = INDOOR_DOOR.x;
+      ch.indoorY = INDOOR_DOOR.y - 0.1;
+      ch.indoorTimer = 0;
+      ch.indoorHandoverDone = false;
+      ch.indoorTargetCustId = null;
+      ch.x = SHOP_DOOR.x + 0.5;
+      ch.y = SHOP_DOOR.y + 0.25;
+      ch.dir = 'up';
+      ch.bob = 0;
+      pickLeisureIndoorTarget(ch);
+      state.doorOpenOutdoor = 1.0;
+      state.doorOpenIndoor = 1.0;
+      spawnIndoorBurst(INDOOR_DOOR.x, INDOOR_DOOR.y - 0.3, 5, ['#ffe58c', '#fff4cc'], 1.0, 1.8);
+      setLeisurePhase(ch, 'indoor');
+    }
+
+    // 店内で他のキャラが今いる場所・向かっている場所に近すぎないか（重なり防止）
+    function isIndoorSpotCrowded(x, y, self) {
+      for (const o of state.characters) {
+        if (o === self || !o.indoor) continue;
+        const dest = o.indoorPath && o.indoorPath.length ? o.indoorPath[o.indoorPath.length - 1] : null;
+        if (Number.isFinite(o.indoorX) && Math.hypot(o.indoorX - x, o.indoorY - y) < 1.2) return true;
+        if (dest && Math.hypot(dest.x - x, dest.y - y) < 1.2) return true;
+      }
+      return false;
+    }
+
+    function pickLeisureIndoorTarget(ch) {
+      const L = ch.leisure;
+      for (let k = 0; k < 8; k++) {
+        if (Math.random() < 0.7) {
+          const spot = LEISURE_INDOOR_SPOTS[Math.floor(Math.random() * LEISURE_INDOOR_SPOTS.length)];
+          if (isIndoorSpotCrowded(spot.x, spot.y, ch)) continue;
+          L.spot = spot;
+          ch.indoorPath = [{ x: spot.x, y: spot.y }];
+        } else {
+          const pt = pickWanderPoint();
+          if (isIndoorSpotCrowded(pt.x, pt.y, ch)) continue;
+          L.spot = null;
+          ch.indoorPath = [pt];
+        }
+        ch.indoorPhase = 'wanderMove';
+        return;
+      }
+      // どこも混んでいたら、その場でひと休み
+      L.spot = null;
+      ch.indoorPath = [];
+      ch.indoorPhase = 'wanderMove';
+    }
+
+    // 外へ出る（ドアから外のお店の前へ）
+    function popOutOfShop(ch) {
+      ch.indoor = false;
+      ch.indoorPhase = null;
+      ch.indoorPath = [];
+      ch.indoorTimer = 0;
+      ch.x = SHOP_DOOR.x + 0.5;
+      ch.y = SHOP_DOOR.y + 0.25;
+      ch.dir = 'down';
+      state.doorOpenIndoor = 1.0;
+      state.doorOpenOutdoor = 1.0;
+      spawnBurst(SHOP_DOOR.x + 0.5, SHOP_DOOR.y - 0.1, 5, ['#ffe58c', '#fff4cc'], 1.0, 1.8, true);
+    }
+
+    function endLeisure(ch) {
+      const L = ch.leisure;
+      ch.leisure = null;
+      if (!L) return;
+      // 店内でぶらぶら中に外の仕事が入ったら、ドアから外へ出てから向かう
+      // （接客・調合で店内のまま引き継いだ場合は indoorPhase が変わっているのでそのまま）
+      if (ch.indoor && (ch.indoorPhase === 'wanderMove' || ch.indoorPhase === 'wanderPause')
+        && !(ch.task && ch.task.type === 'standby')) {
+        popOutOfShop(ch);
+      }
+    }
+
+    function updateIdleLeisure(ch, dt) {
+      if (!ch.leisure) {
+        ch.leisure = { phase: 'think', timer: 0, checkTimer: 0, path: [], meetCooldown: 4, shopCooldown: 6 };
+        setLeisurePhase(ch, 'think', 0.6 + Math.random() * 0.9);
+      }
+      const L = ch.leisure;
+
+      // 仕事探し（見つかればすぐ向かう）
+      L.checkTimer -= dt;
+      if (L.checkTimer <= 0) {
+        L.checkTimer = 0.35;
+        if (ch.indoor && L.phase === 'indoor') {
+          // 店内にいる間は assignNextTask を使わない（店の入り口へワープしてしまうため）。
+          // 接客は assignServerIfReady が店内のまま割り当てる。調合はここで店内のまま受け取る。
+          // 屋外の仕事が入ったら、店内を歩いて出口から出てから向かう。
+          if (!L.urgent && ch.indoorPhase !== 'exit') {
+            const cands = collectCandidateTasks(ch);
+            const craft = cands.find((c) => c.type === 'craft');
+            const craftJob = craft ? (state.craftQueue || []).find((q) => q.id === craft.jobId && !q.claimedBy) : null;
+            if (craftJob && !L.exiting && assignCraftToIndoorChar(ch, craftJob)) { endLeisure(ch); return; }
+            if (cands.some((c) => c.type !== 'craft')) {
+              L.exiting = true;
+              L.urgent = true;
+              L.spot = null;
+              ch.indoorPath = [{ x: INDOOR_DOOR.x, y: INDOOR_DOOR.y - 0.1 }];
+              ch.indoorPhase = 'wanderMove';
+            }
+          }
+        } else {
+          assignNextTask(ch);
+          if (ch.state !== 'idle') { endLeisure(ch); return; }
+        }
+        ch.statusText = LEISURE_STATUS[L.phase] || '待機中';
+      }
+      L.meetCooldown = (L.meetCooldown ?? 0) - dt;
+      L.shopCooldown = (L.shopCooldown ?? 0) - dt;
+
+      if (L.phase === 'indoor') {
+        L.indoorTime -= dt;
+        if (!ch.indoor) { L.indoor = false; setLeisurePhase(ch, 'think', 0.5); return; }
+        if (ch.indoorPhase === 'wanderMove') {
+          const done = moveClerkIndoorPath(ch, dt, L.urgent ? 1.8 : 0.95);
+          if (done) {
+            if (L.exiting) {
+              popOutOfShop(ch);
+              L.indoor = false;
+              L.shopCooldown = 25 + Math.random() * 15;
+              if (L.urgent) {
+                // 仕事が入って出てきたところ：すぐ次の行動（仕事）を探す
+                L.urgent = false;
+                L.checkTimer = 0;
+                setLeisurePhase(ch, 'think', 0.05);
+              } else {
+                setLeisurePhase(ch, 'think', 0.8 + Math.random() * 1.2);
+              }
+              return;
+            }
+            ch.indoorPhase = 'wanderPause';
+            ch.indoorTimer = 2.4 + Math.random() * 2.6;
+            ch.bob = 0;
+            if (L.spot) {
+              ch.dir = L.spot.dir;
+              leisureSay(ch, L.spot.kind, 0.55);
+            } else {
+              leisureSay(ch, 'look', 0.25);
+            }
+          }
+        } else if (L.urgent) {
+          ch.indoorPhase = 'wanderMove';
+          ch.indoorPath = [{ x: INDOOR_DOOR.x, y: INDOOR_DOOR.y - 0.1 }];
+        } else {
+          ch.indoorPhase = 'wanderPause';
+          ch.bob = Math.abs(Math.sin(worldTime * 2.0)) * 0.012;
+          ch.indoorTimer -= dt;
+          if (ch.indoorTimer <= 0) {
+            if (L.indoorTime <= 0) {
+              L.exiting = true;
+              L.spot = null;
+              ch.indoorPath = [{ x: INDOOR_DOOR.x, y: INDOOR_DOOR.y - 0.1 }];
+              ch.indoorPhase = 'wanderMove';
+            } else {
+              pickLeisureIndoorTarget(ch);
+            }
+          }
+        }
+        return;
+      }
+
+      if (L.moving) {
+        ch.path = L.path;
+        const arrived = moveAlongPath(ch, dt, LEISURE_WALK_MULT);
+        if (!arrived) return;
+        ch.path = [];
+        if (L.phase === 'toShop') {
+          enterLeisureIndoor(ch);
+          return;
+        }
+        if (L.phase === 'toFriend') {
+          const friend = state.characters.find((o) => o.id === L.friendId);
+          L.meetCooldown = 18 + Math.random() * 12;
+          if (friend && friend.state === 'idle' && friend.leisure && !friend.indoor && Math.hypot(friend.x - ch.x, friend.y - ch.y) < 1.8) {
+            setEntityDir(ch, friend.x - ch.x, friend.y - ch.y);
+            setEntityDir(friend, ch.x - friend.x, ch.y - friend.y);
+            ch.bubble = null;
+            leisureSay(ch, 'meet');
+            friend.leisure.replyIn = 1.4;
+            friend.leisure.meetCooldown = 18 + Math.random() * 12;
+            setLeisurePhase(friend, 'chat', 4.2);
+            setLeisurePhase(ch, 'chat', 4.2);
+          } else {
+            setLeisurePhase(ch, 'look', 1.5 + Math.random() * 1.5);
+          }
+          return;
+        }
+        // 散歩の行き先に着いた：本を読むか、景色を眺めてひと休み
+        if (Math.random() < 0.4) {
+          setLeisurePhase(ch, 'read', 4.5 + Math.random() * 3.0);
+          leisureSay(ch, 'read', 0.6);
+        } else {
+          setLeisurePhase(ch, 'look', 1.8 + Math.random() * 2.4);
+          leisureSay(ch, 'look', 0.3);
+        }
+        return;
+      }
+
+      // 立ち止まり中（ひと休み・読書・おしゃべり）
+      ch.bob = L.phase === 'read'
+        ? Math.abs(Math.sin(worldTime * 1.6)) * 0.01
+        : Math.abs(Math.sin(worldTime * 2.4)) * 0.014;
+      if (L.phase === 'look' && Math.random() < dt * 0.5) {
+        // きょろきょろ見回す
+        const dirs = ['left', 'right', 'down', 'up'];
+        ch.dir = dirs[Math.floor(Math.random() * dirs.length)];
+        if (ch.dir === 'left') ch.facing = -1; else if (ch.dir === 'right') ch.facing = 1;
+      }
+      if (L.replyIn !== undefined) {
+        L.replyIn -= dt;
+        if (L.replyIn <= 0) {
+          L.replyIn = undefined;
+          ch.bubble = null;
+          leisureSay(ch, 'reply');
+        }
+      }
+      L.timer -= dt;
+      if (L.timer <= 0) chooseNextLeisure(ch);
+    }
+
+    // 立ち止まって休憩中のキャラ同士が完全に重ならないよう、少しずつ離れる
+    function separateIdleCharacters(dt) {
+      const still = state.characters.filter((c) => !c.indoor && c.state === 'idle' && c.leisure && !c.leisure.moving);
+      for (let i = 0; i < still.length; i++) {
+        for (let j = i + 1; j < still.length; j++) {
+          const a = still[i];
+          const b = still[j];
+          let dx = b.x - a.x;
+          let dy = b.y - a.y;
+          let d = Math.hypot(dx, dy);
+          if (d >= 0.75) continue;
+          if (d < 0.01) { dx = 1; dy = 0.3; d = Math.hypot(dx, dy); }
+          const push = Math.min(0.75 - d, dt * 1.4) / 2;
+          const ux = dx / d;
+          const uy = dy / d;
+          const move = (c, sx, sy) => {
+            const nx = c.x + sx * push;
+            const ny = c.y + sy * push;
+            if (isWalkable(Math.floor(nx), Math.floor(ny))) {
+              c.x = nx;
+              c.y = ny;
+            }
+          };
+          move(a, -ux, -uy);
+          move(b, ux, uy);
+        }
+      }
+    }
+
     function updateCharacter(ch, dt) {
       // 吹き出し・クールダウン・ツッコミ跳ね演出の更新
       if (ch.bubble) {
@@ -5697,9 +6482,11 @@
         ch.serveHop = Math.max(0, ch.serveHop - rawDtLast * 3.1);
       }
 
+      // 仕事が入ったら気ままな待機（散歩・読書など）はおしまい
+      if (ch.leisure && ch.state !== 'idle') endLeisure(ch);
+
       if (ch.state === 'idle') {
-        ch.bob *= Math.pow(0.05, dt);
-        assignNextTask(ch);
+        updateIdleLeisure(ch, dt);
       } else if (ch.state === 'moveToWork') {
         if (!ch.task || !isTaskStillValid(ch.task)) {
           releaseClaim(ch);
@@ -5739,11 +6526,8 @@
             updateStatusLabel(ch);
           } else {
             updateStatusLabel(ch);
-            if (ch.task.type === 'chop' || ch.task.type === 'wildMushroom' || ch.task.type === 'harvestPot' || ch.task.type === 'harvestFarm') {
-              if (Math.random() < 0.65) sayLine(ch, 'gather');
-            } else if (ch.task.type === 'build') {
-              if (Math.random() < 0.7) sayLine(ch, 'build');
-            }
+            const arriveCat = { chop: 'chop', wildMushroom: 'mushroom', harvestPot: 'pot', harvestFarm: 'farm', build: 'buildStart' }[ch.task.type];
+            if (arriveCat && Math.random() < 0.65) sayLine(ch, arriveCat);
           }
         }
       } else if (ch.state === 'working') {
@@ -5796,7 +6580,6 @@
             cell.resource = null;
             Sound.harvest();
             spawnBurst(r.x + 0.5, r.y + 0.4, 10, ['#7ee8c7', '#c2a6ff', '#ffffff'], 1.5, 2.6, true);
-            sayLine(ch, 'gather');
             startDropoff(ch, 'mushroom', MUSH_PER_WILD);
             reimuGatherLuck(ch, 'mushroom');
           }
@@ -5811,6 +6594,7 @@
           if (b.harvestProgress >= 1) {
             b.harvestProgress = 0;
             b.ready = false;
+            b.harvestMarked = false;
             b.growTimer = 0;
             b.claimedBy = null;
             Sound.harvest();
@@ -5834,6 +6618,7 @@
             if (b.harvestProgress >= 1) {
               b.harvestProgress = 0;
               b.ready = false;
+              b.harvestMarked = false;
               b.crop = null;
               b.growTimer = 0;
               b.watered = false;
@@ -6236,11 +7021,11 @@
       }
       if (!inBounds(task.x, task.y)) return false;
       const cell = state.grid[task.y][task.x];
-      if (task.type === 'chop') return !!(cell.resource && cell.resource.kind === 'tree' && cell.resource.marked);
+      if (task.type === 'chop') return !!(cell.resource && cell.resource.kind === 'tree' && !cell.resource.young && cell.resource.marked);
       if (task.type === 'wildMushroom') return !!(cell.resource && cell.resource.kind === 'mushroom' && cell.resource.marked);
       if (task.type === 'build') return !!(cell.building && !cell.building.built);
-      if (task.type === 'harvestPot') return !!(cell.building && cell.building.built && cell.building.kind === 'pot' && cell.building.ready);
-      if (task.type === 'harvestFarm') return !!(cell.building && cell.building.built && cell.building.kind === 'farm' && cell.building.crop && cell.building.ready);
+      if (task.type === 'harvestPot') return !!(cell.building && cell.building.built && cell.building.kind === 'pot' && cell.building.ready && cell.building.harvestMarked);
+      if (task.type === 'harvestFarm') return !!(cell.building && cell.building.built && cell.building.kind === 'farm' && cell.building.crop && cell.building.ready && cell.building.harvestMarked);
       return false;
     }
 
@@ -6260,7 +7045,8 @@
         tileSize = Math.max(12, Math.min(36, Math.floor(availW / COLS)));
         shopTileSize = Math.max(20, Math.min(44, Math.floor(availW / INDOOR_COLS)));
       } else {
-        const availW = Math.max(480, rect.width - 28 - gap);
+        const twinW = twinStageEl ? twinStageEl.clientWidth : rect.width - 24;
+        const availW = Math.max(480, twinW - 4 - gap);
         const availH = Math.max(220, rect.height - 16);
         const maxOutH = availH - outdoorHeaderH;
         const maxInH = availH - indoorChromeH;
@@ -7531,7 +8317,63 @@
       ctx.restore();
     }
 
+    function drawRangeSelectOverlay(s) {
+      if (!dragSel || !dragSel.moved) return false;
+      const x0 = Math.min(dragSel.sx, dragSel.tx), x1 = Math.max(dragSel.sx, dragSel.tx);
+      const y0 = Math.min(dragSel.sy, dragSel.ty), y1 = Math.max(dragSel.sy, dragSel.ty);
+      let n = 0;
+      dragSel.emptyFarmMode = false;
+      {
+        let anyTarget = false;
+        let anyEmptyFarm = false;
+        for (let y = y0; y <= y1 && !anyTarget; y++) {
+          for (let x = x0; x <= x1; x++) {
+            if (isShopTile(x, y)) continue;
+            const c = state.grid[y][x];
+            if ((c.resource && !c.resource.young) || isHarvestableBuilding(c.building)) { anyTarget = true; break; }
+            if (c.building && c.building.built && c.building.kind === 'farm' && !c.building.crop) anyEmptyFarm = true;
+          }
+        }
+        dragSel.emptyFarmMode = !anyTarget && anyEmptyFarm;
+      }
+      ctx.save();
+      ctx.fillStyle = 'rgba(240, 184, 73, 0.12)';
+      ctx.fillRect(x0 * s, y0 * s, (x1 - x0 + 1) * s, (y1 - y0 + 1) * s);
+      ctx.strokeStyle = '#f0b849';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(x0 * s + 1, y0 * s + 1, (x1 - x0 + 1) * s - 2, (y1 - y0 + 1) * s - 2);
+      ctx.setLineDash([]);
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          if (isShopTile(x, y)) continue;
+          const c = state.grid[y][x];
+          const hit = (c.resource && !c.resource.young) || isHarvestableBuilding(c.building)
+            || (c.building && c.building.built && c.building.kind === 'farm' && !c.building.crop && dragSel.emptyFarmMode);
+          if (hit) {
+            n++;
+            ctx.strokeStyle = '#fff3c4';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x * s + 3, y * s + 3, s - 6, s - 6);
+          }
+        }
+      }
+      const label = dragSel.emptyFarmMode ? `${n}枚の畑（種まき）` : `${n}か所`;
+      ctx.font = 'bold 12px sans-serif';
+      const tw = ctx.measureText(label).width + 12;
+      const lx = x0 * s;
+      const ly = Math.max(2, y0 * s - 20);
+      ctx.fillStyle = 'rgba(20, 28, 22, 0.92)';
+      ctx.fillRect(lx, ly, tw, 18);
+      ctx.fillStyle = '#ffe58c';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, lx + 6, ly + 9);
+      ctx.restore();
+      return true;
+    }
+
     function drawHoverPreview(s) {
+      if (drawRangeSelectOverlay(s)) return;
       if (!hoverTile) return;
       const { x, y } = hoverTile;
       if (!inBounds(x, y)) return;
@@ -7542,7 +8384,12 @@
 
       ctx.save();
       if (currentTool === 'gather') {
-        if (cell.resource) {
+        const hb = cell.building;
+        if (isHarvestableBuilding(hb)) {
+          ctx.strokeStyle = hb.harvestMarked ? '#ea786c' : '#7ee8c7';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(px + 2, py + 2, s - 4, s - 4);
+        } else if (cell.resource) {
           ctx.strokeStyle = cell.resource.marked ? '#ea786c' : '#f0b849';
           ctx.lineWidth = 2;
           ctx.strokeRect(px + 2, py + 2, s - 4, s - 4);
@@ -8549,10 +9396,21 @@
         ctx.fill();
         ctx.stroke();
 
-        drawProductIcon(c.productId, cx, badgeY, badgeR * 0.72);
+        const shownId = c.altProducts && c.displayProductId ? c.displayProductId : c.productId;
+        if (c.altProducts) ctx.globalAlpha = c.altAlpha ?? 1;
+        drawProductIcon(shownId, cx, badgeY, badgeR * 0.72);
+        ctx.globalAlpha = 1;
+        if (c.altProducts) {
+          // 「どちらか」の目印（小さな ⇄）
+          ctx.fillStyle = '#7b6a3a';
+          ctx.font = '800 9px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('⇄', cx - badgeR * 0.82, badgeY - badgeR * 0.78);
+        }
 
         // 売値ミニタグ
-        const price = getProductPrice(c.productId);
+        const price = getProductPrice(shownId);
         const barW = Math.max(34, s * 0.96);
         const barH = 5;
         const barX = cx - barW / 2;
@@ -8571,7 +9429,7 @@
 
         // 在庫不足時の小さな「!」または「調合中」表示
         if (!inStock) {
-          const brewing = isProductBeingCrafted(c.productId);
+          const brewing = isOrderBeingCrafted(c);
           ctx.fillStyle = brewing ? '#f0b849' : '#f06e64';
           ctx.beginPath();
           ctx.arc(cx + badgeR * 0.82, badgeY - badgeR * 0.75, 7, 0, Math.PI * 2);
@@ -8628,6 +9486,12 @@
 
       ctx.save();
       ctx.translate(cx + shakeOx, cy + s * 0.34);
+      if (r.kind === 'tree' && r.young) {
+        // 苗木：小さく始まって、育つほど大きくなる
+        const gr = Math.max(0, Math.min(1, (r.growTimer || 0) / SAPLING_GROW_TIME));
+        const gs = 0.3 + 0.7 * gr;
+        ctx.scale(gs, gs);
+      }
 
       if (r.kind === 'tree') {
         // 影
@@ -10308,6 +11172,11 @@
           const cx = (x + 0.5) * s;
           const cy = (y + 0.5) * s;
 
+          // 苗木の成長ゲージ
+          if (cell.resource && cell.resource.young) {
+            drawMiniBar(cx, y * s + s * 0.92, s * 0.6, Math.min(1, (cell.resource.growTimer || 0) / SAPLING_GROW_TIME), isNearBuiltWell(x, y) ? '#6ad1ff' : '#8fdc86');
+          }
+
           // 採取指定された資源マーカー＋進捗バー
           if (cell.resource && cell.resource.marked) {
             const r = cell.resource;
@@ -10339,15 +11208,52 @@
               if (b.ready) {
                 if (b.harvestProgress > 0) {
                   drawMiniBar(cx, y * s - 2, s * 0.76, b.harvestProgress, '#7ee8c7');
+                } else if (b.harvestMarked) {
+                  // 収穫指示済み：点線の枠で担当を待っている
+                  const pulse = 0.7 + 0.3 * Math.sin(worldTime * 6);
+                  ctx.save();
+                  ctx.strokeStyle = `rgba(126, 232, 199, ${pulse})`;
+                  ctx.lineWidth = 2;
+                  ctx.setLineDash([4, 3]);
+                  ctx.strokeRect(x * s + 3, y * s + 3, s - 6, s - 6);
+                  ctx.restore();
                 } else {
-                  const bob = Math.sin(worldTime * 5 + b.phase) * 2.5;
-                  ctx.fillStyle = '#7ee8c7';
-                  ctx.strokeStyle = '#183d33';
-                  ctx.lineWidth = 1.4;
+                  // 収穫可能アイコン：キノコの吹き出し＋きらきら（クリックで収穫を指示）
+                  const bob = Math.sin(worldTime * 4.2 + b.phase) * 2.5;
+                  const bw = Math.max(18, s * 0.5);
+                  const bx = cx;
+                  const by = y * s - 6 + bob;
+                  ctx.save();
+                  ctx.fillStyle = '#fffbe6';
+                  ctx.strokeStyle = '#2a6b58';
+                  ctx.lineWidth = 1.6;
                   ctx.beginPath();
-                  ctx.arc(cx, y * s - 3 + bob, Math.max(4, s * 0.12), 0, Math.PI * 2);
+                  ctx.roundRect(bx - bw / 2, by - bw * 0.8, bw, bw * 0.8, 6);
                   ctx.fill();
                   ctx.stroke();
+                  ctx.beginPath();
+                  ctx.moveTo(bx - 3, by);
+                  ctx.lineTo(bx, by + 5);
+                  ctx.lineTo(bx + 3, by);
+                  ctx.closePath();
+                  ctx.fill();
+                  ctx.stroke();
+                  // キノコ
+                  ctx.fillStyle = '#3fcfa8';
+                  ctx.beginPath();
+                  ctx.arc(bx, by - bw * 0.42, bw * 0.24, Math.PI, 0);
+                  ctx.closePath();
+                  ctx.fill();
+                  ctx.fillStyle = '#f4ecd2';
+                  ctx.fillRect(bx - bw * 0.07, by - bw * 0.42, bw * 0.14, bw * 0.22);
+                  // きらきら
+                  const tw = 0.5 + 0.5 * Math.sin(worldTime * 7 + b.phase);
+                  ctx.fillStyle = `rgba(255, 244, 170, ${tw})`;
+                  ctx.beginPath();
+                  ctx.arc(bx + bw * 0.5, by - bw * 0.85, 2.2, 0, Math.PI * 2);
+                  ctx.arc(bx - bw * 0.52, by - bw * 0.55, 1.8, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.restore();
                 }
               } else {
                 drawMiniBar(cx, y * s + s * 0.9, s * 0.68, b.growTimer / POT_GROW_TIME, '#6ad1b5');
@@ -10363,15 +11269,57 @@
               } else if (b.ready) {
                 if (b.harvestProgress > 0) {
                   drawMiniBar(cx, y * s - 2, s * 0.76, b.harvestProgress, b.crop === 'herb' ? '#a6ea78' : '#7ee8c7');
+                } else if (b.harvestMarked) {
+                  const pulse = 0.7 + 0.3 * Math.sin(worldTime * 6);
+                  ctx.save();
+                  ctx.strokeStyle = b.crop === 'herb' ? `rgba(166, 234, 120, ${pulse})` : `rgba(126, 232, 199, ${pulse})`;
+                  ctx.lineWidth = 2;
+                  ctx.setLineDash([4, 3]);
+                  ctx.strokeRect(x * s + 3, y * s + 3, s - 6, s - 6);
+                  ctx.restore();
                 } else {
-                  const bob = Math.sin(worldTime * 5.2 + b.phase) * 2.8;
-                  ctx.fillStyle = b.crop === 'herb' ? '#a6ea78' : '#7ee8c7';
-                  ctx.strokeStyle = '#18331e';
-                  ctx.lineWidth = 1.4;
+                  // 収穫可能アイコン：作物の吹き出し＋きらきら
+                  const bob = Math.sin(worldTime * 4.2 + b.phase) * 2.5;
+                  const bw = Math.max(18, s * 0.5);
+                  const bx = cx;
+                  const by = y * s - 6 + bob;
+                  ctx.save();
+                  ctx.fillStyle = '#fffbe6';
+                  ctx.strokeStyle = b.crop === 'herb' ? '#3f7a2a' : '#2a6b58';
+                  ctx.lineWidth = 1.6;
                   ctx.beginPath();
-                  ctx.arc(cx, y * s - 4 + bob, Math.max(4.5, s * 0.13), 0, Math.PI * 2);
+                  ctx.roundRect(bx - bw / 2, by - bw * 0.8, bw, bw * 0.8, 6);
                   ctx.fill();
                   ctx.stroke();
+                  ctx.beginPath();
+                  ctx.moveTo(bx - 3, by);
+                  ctx.lineTo(bx, by + 5);
+                  ctx.lineTo(bx + 3, by);
+                  ctx.closePath();
+                  ctx.fill();
+                  ctx.stroke();
+                  if (b.crop === 'herb') {
+                    ctx.fillStyle = '#6fd04c';
+                    ctx.beginPath();
+                    ctx.ellipse(bx - bw * 0.12, by - bw * 0.42, bw * 0.14, bw * 0.26, -0.6, 0, Math.PI * 2);
+                    ctx.ellipse(bx + bw * 0.12, by - bw * 0.42, bw * 0.14, bw * 0.26, 0.6, 0, Math.PI * 2);
+                    ctx.fill();
+                  } else {
+                    ctx.fillStyle = '#3fcfa8';
+                    ctx.beginPath();
+                    ctx.arc(bx, by - bw * 0.42, bw * 0.24, Math.PI, 0);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = '#f4ecd2';
+                    ctx.fillRect(bx - bw * 0.07, by - bw * 0.42, bw * 0.14, bw * 0.22);
+                  }
+                  const tw = 0.5 + 0.5 * Math.sin(worldTime * 7 + b.phase);
+                  ctx.fillStyle = `rgba(255, 244, 170, ${tw})`;
+                  ctx.beginPath();
+                  ctx.arc(bx + bw * 0.5, by - bw * 0.85, 2.2, 0, Math.PI * 2);
+                  ctx.arc(bx - bw * 0.52, by - bw * 0.55, 1.8, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.restore();
                 }
               } else {
                 const seed = FARM_SEEDS[b.crop];
@@ -10481,6 +11429,96 @@
       return hit;
     }
 
+    // 収穫できる状態の栽培ポット・畑（クリックや範囲選択で収穫を指示する対象）
+    function isHarvestableBuilding(b) {
+      return !!(b && b.built && b.ready && (b.kind === 'pot' || (b.kind === 'farm' && b.crop)));
+    }
+
+    // 「採取・指示」：ドラッグで四角く範囲選択 → 範囲内の木・キノコ・育ったポットをまとめて予約（予約済みばかりなら取り消し）
+    function setMarkedAt(tx, ty, desired) {
+      const cell = state.grid[ty][tx];
+      if (cell.resource && !cell.resource.young) {
+        const r = cell.resource;
+        if (!!r.marked === desired) return false;
+        r.marked = desired;
+        if (!desired && r.claimedBy) {
+          const ch = state.characters.find((c) => c.id === r.claimedBy);
+          if (ch && ch.task && ch.task.x === tx && ch.task.y === ty) {
+            ch.task = null;
+            ch.path = [];
+            ch.state = 'idle';
+            ch.statusText = '待機中';
+          }
+          r.claimedBy = null;
+        }
+        return true;
+      }
+      const b = cell.building;
+      if (isHarvestableBuilding(b)) {
+        if (!!b.harvestMarked === desired) return false;
+        b.harvestMarked = desired;
+        if (!desired && b.claimedBy) {
+          const ch = state.characters.find((c) => c.id === b.claimedBy);
+          if (ch && ch.task && ch.task.x === tx && ch.task.y === ty) {
+            ch.task = null;
+            ch.path = [];
+            ch.state = 'idle';
+            ch.statusText = '待機中';
+          }
+          b.claimedBy = null;
+        }
+        return true;
+      }
+      return null; // 対象外のマス
+    }
+
+    function applyRangeSelect(sel) {
+      const x0 = Math.min(sel.sx, sel.tx), x1 = Math.max(sel.sx, sel.tx);
+      const y0 = Math.min(sel.sy, sel.ty), y1 = Math.max(sel.sy, sel.ty);
+      const targets = [];
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          if (isShopTile(x, y)) continue;
+          const c = state.grid[y][x];
+          if (c.resource && !c.resource.young) targets.push({ x, y, marked: !!c.resource.marked });
+          else if (isHarvestableBuilding(c.building)) targets.push({ x, y, marked: !!c.building.harvestMarked });
+        }
+      }
+      if (targets.length === 0) {
+        // 採取するものがなく、何も植えていない畑だけが範囲に入っていたら、まとめて種まき
+        const emptyFarms = [];
+        for (let y = y0; y <= y1; y++) {
+          for (let x = x0; x <= x1; x++) {
+            const fb = state.grid[y][x].building;
+            if (fb && fb.built && fb.kind === 'farm' && !fb.crop) emptyFarms.push({ x, y });
+          }
+        }
+        if (emptyFarms.length > 0) {
+          const mx = Math.round(emptyFarms.reduce((a, f) => a + f.x, 0) / emptyFarms.length);
+          const my = Math.round(emptyFarms.reduce((a, f) => a + f.y, 0) / emptyFarms.length);
+          openSeedPicker(mx, my, emptyFarms);
+          return;
+        }
+        Sound.error();
+        showToast('範囲内に採取できるものがありません', true);
+        return;
+      }
+      const desired = targets.some((t) => !t.marked); // ひとつでも未予約があれば「予約」、全部予約済みなら「取り消し」
+      let n = 0;
+      for (const t of targets) {
+        if (setMarkedAt(t.x, t.y, desired)) {
+          n++;
+          if (n <= 24) spawnBurst(t.x + 0.5, t.y + 0.5, 3, desired ? ['#f0b849', '#fff3c4'] : ['#a6b09f'], 0.8, 1.9, true);
+        }
+      }
+      if (n === 0) return;
+      if (desired) Sound.select(); else Sound.cancel();
+      showToast(desired ? `${n}か所の採取を予約しました` : `${n}か所の採取予約を取り消しました`);
+      saveGame();
+    }
+
+    let dragSel = null; // {sx, sy, tx, ty, moved}
+
     canvas.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
       const pos = getGridPosFromEvent(e);
@@ -10493,6 +11531,10 @@
       isPointerDown = true;
       const tile = getTileFromEvent(e);
       hoverTile = tile;
+      if (tile && currentTool === 'gather') {
+        dragSel = { sx: tile.x, sy: tile.y, tx: tile.x, ty: tile.y, moved: false };
+        return;
+      }
       if (tile) {
         lastDragKey = keyOf(tile.x, tile.y);
         handleTileAction(tile.x, tile.y, false);
@@ -10507,6 +11549,12 @@
 
       const tile = getTileFromEvent(e);
       hoverTile = tile;
+      if (dragSel && tile) {
+        dragSel.tx = tile.x;
+        dragSel.ty = tile.y;
+        if (tile.x !== dragSel.sx || tile.y !== dragSel.sy) dragSel.moved = true;
+        return;
+      }
       if (isPointerDown && tile) {
         const k = keyOf(tile.x, tile.y);
         if (k !== lastDragKey) {
@@ -10517,6 +11565,12 @@
     });
 
     canvas.addEventListener('pointerup', () => {
+      if (dragSel) {
+        const sel = dragSel;
+        dragSel = null;
+        if (sel.moved) applyRangeSelect(sel);
+        else handleTileAction(sel.sx, sel.sy, false);
+      }
       isPointerDown = false;
       dragMarkTarget = null;
       lastDragKey = null;
@@ -10731,7 +11785,7 @@
     }
 
     window.addEventListener('keydown', (e) => {
-      if (e.key >= '1' && e.key <= '8' && uiState.panel !== 'build') setPanel('build');
+      if (e.key >= '1' && e.key <= '6' && uiState.panel !== 'build') setPanel('build');
       if (e.key === 'c' || e.key === 'C') {
         setPanel(uiState.panel === 'craft' ? 'build' : 'craft');
       } else if (e.key === 'r' || e.key === 'R') {
@@ -10749,18 +11803,14 @@
       } else if (e.key === '1') {
         setTool('gather');
       } else if (e.key === '2') {
-        setTool('wall');
+        setTool('sapling');
       } else if (e.key === '3') {
         setTool('pot');
       } else if (e.key === '4') {
-        setTool('lamp');
-      } else if (e.key === '5') {
-        setTool('flowerbed');
-      } else if (e.key === '6') {
         setTool('farm');
-      } else if (e.key === '7') {
+      } else if (e.key === '5') {
         setTool('well');
-      } else if (e.key === '8') {
+      } else if (e.key === '6') {
         setTool('demolish');
       } else if (e.key === ' ') {
         e.preventDefault();
@@ -10779,12 +11829,74 @@
     window.addEventListener('resize', resizeCanvas);
     // バーの折り返しなどでステージの大きさが変わったときもキャンバスを追従させる
     if (window.ResizeObserver) {
-      new ResizeObserver(() => resizeCanvas()).observe(stageWrap);
+      const ro = new ResizeObserver(() => resizeCanvas());
+      ro.observe(stageWrap);
+      if (twinStageEl) ro.observe(twinStageEl);
+    }
+
+    // =========================================================================
+    // アップデート情報パネル（UPDATE_LOG を読みやすく表示。開閉は端末ごとに記憶）
+    // =========================================================================
+    const UPDATE_LOG_PREF_KEY = 'kirisame_ui_updatelog_collapsed';
+    function renderUpdateLog() {
+      const body = document.getElementById('updateLogBody');
+      const panel = document.getElementById('updateLog');
+      const toggle = document.getElementById('updateLogToggle');
+      if (!body || !panel || !toggle) return;
+      body.innerHTML = '';
+      for (const block of UPDATE_LOG) {
+        const wrap = document.createElement('section');
+        wrap.className = 'update-block';
+        const head = document.createElement('div');
+        head.className = 'update-block-head';
+        const date = document.createElement('span');
+        date.className = 'update-date';
+        date.textContent = block.date;
+        const title = document.createElement('span');
+        title.className = 'update-title';
+        title.textContent = block.title;
+        head.append(date, title);
+        const ul = document.createElement('ul');
+        ul.className = 'update-list';
+        for (const it of block.items) {
+          const li = document.createElement('li');
+          const tag = document.createElement('span');
+          tag.className = `update-tag${it.tag === 'FIX' ? ' fix' : ''}`;
+          tag.textContent = it.tag === 'FIX' ? '調整' : 'NEW';
+          const tx = document.createElement('span');
+          tx.textContent = it.text;
+          li.append(tag, tx);
+          ul.appendChild(li);
+        }
+        wrap.append(head, ul);
+        body.appendChild(wrap);
+      }
+      let collapsed;
+      try {
+        const saved = localStorage.getItem(UPDATE_LOG_PREF_KEY);
+        collapsed = saved === null ? window.innerWidth < 1150 : saved === '1';
+      } catch (_e) {
+        collapsed = window.innerWidth < 1150;
+      }
+      const apply = () => {
+        panel.classList.toggle('collapsed', collapsed);
+        toggle.setAttribute('aria-expanded', String(!collapsed));
+        const hint = document.getElementById('updateLogHint');
+        if (hint) hint.textContent = collapsed ? 'クリックで開く ▶' : 'クリックで閉じる ◀';
+      };
+      apply();
+      toggle.addEventListener('click', () => {
+        collapsed = !collapsed;
+        apply();
+        try { localStorage.setItem(UPDATE_LOG_PREF_KEY, collapsed ? '1' : '0'); } catch (_e) { /* 保存できなくても動く */ }
+        resizeCanvas();
+      });
     }
 
     // =========================================================================
     // 起動（セーブデータがあれば続きから自動再開）
     // =========================================================================
+    renderUpdateLog();
     loadOptionalSprites();
     const resumed = loadGame();
     if (!resumed) {
