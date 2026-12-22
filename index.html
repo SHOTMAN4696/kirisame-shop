@@ -143,6 +143,32 @@
       color: #a6ea78;
     }
 
+    .res-val.full {
+      color: #ff8e7a !important;
+      text-shadow: 0 0 8px rgba(255, 110, 90, 0.35);
+    }
+
+    .res-item.chest-btn {
+      background: rgba(240, 184, 73, 0.08);
+      border: 1px solid rgba(240, 184, 73, 0.35);
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .res-item.chest-btn:hover { background: rgba(240, 184, 73, 0.2); }
+    .res-item.chest-btn .res-val { min-width: 0; color: #ffd966; }
+    .res-item.chest-btn.full .res-val { color: #ff8e7a; }
+
+    .res-item.stone .res-val {
+      color: #8cc2ff;
+    }
+
+    .res-item.star .res-val {
+      color: #ffe27a;
+      text-shadow: 0 0 10px rgba(255, 226, 122, 0.35);
+    }
+
     .res-item.money .res-val {
       color: #ffd966;
       text-shadow: 0 0 10px rgba(255, 217, 102, 0.28);
@@ -499,6 +525,15 @@
       opacity: 0.56;
     }
 
+    .shelf-info {
+      margin-left: auto;
+      align-self: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .shelf-info.full { color: #ff9a8a; }
+
     .furn-cost {
       font-size: 10px;
       color: #ffd966;
@@ -802,6 +837,43 @@
     .modal-backdrop.open {
       display: flex;
     }
+
+    .chest-panel { max-width: 560px; }
+    .chest-summary { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+    .chest-summary b { color: #ffd966; }
+    .chest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+    .chest-slot {
+      position: relative;
+      height: 74px;
+      border-radius: 9px;
+      border: 1px dashed rgba(188, 173, 126, 0.35);
+      background: rgba(10, 16, 12, 0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-family: inherit;
+      color: var(--text-primary);
+      cursor: default;
+    }
+    .chest-slot.filled { border: 1px solid rgba(240, 184, 73, 0.5); background: rgba(34, 48, 38, 0.95); cursor: pointer; }
+    .chest-slot.filled:hover { background: rgba(60, 80, 56, 0.95); }
+    .chest-slot.selected { outline: 2px solid #ffd966; }
+    .chest-slot.over { border-color: #ff8e7a; background: rgba(80, 30, 24, 0.85); }
+    .chest-slot-name { font-size: 11px; color: var(--text-muted); }
+    .chest-slot-count { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .chest-slot-count small { font-size: 10px; opacity: 0.7; }
+    .chest-slot-empty { font-size: 11px; color: rgba(190, 195, 180, 0.4); }
+    .chest-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; min-height: 30px; align-items: center; font-size: 12px; color: var(--text-muted); }
+    .chest-actions button, .chest-upgrade button {
+      height: 30px; padding: 0 10px; border-radius: 6px; font-family: inherit; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--hud-border-strong); background: var(--accent-gold-soft); color: #ffe8b3; cursor: pointer;
+    }
+    .chest-actions button:hover, .chest-upgrade button:hover:not(:disabled) { background: rgba(240, 184, 73, 0.34); }
+    .chest-upgrade { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .chest-upgrade button:disabled { opacity: 0.55; cursor: default; }
+    .chest-note { margin-top: 10px; font-size: 11px; color: var(--text-muted); line-height: 1.5; }
 
     .modal-panel {
       width: 100%;
@@ -1451,6 +1523,21 @@
 
 .invest-panel { flex: 1 1 0; min-width: 280px; }
 .invest-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.invest-group-title {
+  flex: 0 0 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 2px;
+  padding: 0 2px 3px;
+  border-bottom: 1px solid rgba(240, 184, 73, 0.28);
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffd966;
+  letter-spacing: 0.04em;
+}
+.invest-group-title:not(:first-child) { margin-top: 8px; }
+.invest-group-title small { font-size: 10px; font-weight: 600; color: var(--text-muted); letter-spacing: 0; }
 .invest-card {
   display: flex;
   flex-direction: column;
@@ -1553,6 +1640,34 @@
           <span class="res-val" id="herbCount">2</span>
         </div>
 
+        <div class="res-item stone" id="resStoneBox" title="魔石：森の「光る鉱脈」から採掘">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2.5l5.2 5.6-1.6 10.6L12 21.5 8.4 18.7 6.8 8.1z" fill="#5aa8ff" stroke="#1d4a8a" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M12 2.5l-1.6 7.2 1.6 11.8M12 2.5l1.8 7.2-1.8 11.8M6.8 8.1l3.6 1.6h3.4l3.4-1.6" stroke="#cfe6ff" stroke-width="0.9" fill="none" stroke-linejoin="round"/>
+          </svg>
+          <span>魔石</span>
+          <span class="res-val" id="stoneCount">0</span>
+        </div>
+
+        <div class="res-item star" id="resStarBox" title="星の雫：井戸で水を汲むと8%で見つかるレア素材">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2.5l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 16.7 6.2 20.1l1.5-6.5-5-4.4 6.6-.6z" fill="#ffd84a" stroke="#a06a00" stroke-width="1.4" stroke-linejoin="round"/>
+            <circle cx="12" cy="11.5" r="2" fill="#fffbe0"/>
+          </svg>
+          <span>星の雫</span>
+          <span class="res-val" id="starCount">0</span>
+        </div>
+
+        <button type="button" class="res-item chest-btn" id="chestBtn" title="魔法のチェスト">
+          <svg width="18" height="17" viewBox="0 0 24 22" fill="none" aria-hidden="true">
+            <rect x="2.5" y="8" width="19" height="11.5" rx="1.8" fill="#a8703a" stroke="#4d2c10" stroke-width="1.4"/>
+            <path d="M2.5 11a9.5 6 0 0 1 19 0z" fill="#c68b4d" stroke="#4d2c10" stroke-width="1.4"/>
+            <rect x="10.2" y="10" width="3.6" height="4.4" rx="0.8" fill="#ffd966" stroke="#6b4300" stroke-width="1"/>
+          </svg>
+          <span>チェスト</span>
+          <span class="res-val chest-use">0/4枠</span>
+        </button>
+
         <div class="res-item money" id="resMoneyBox">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="12" cy="12" r="9" fill="#f7c948" stroke="#99640b" stroke-width="1.6"/>
@@ -1560,7 +1675,7 @@
             <text x="12" y="15.8" text-anchor="middle" font-size="10.5" font-weight="800" fill="#7c4e05">G</text>
           </svg>
           <span>所持金</span>
-          <span class="res-val" id="moneyCount">1000G</span>
+          <span class="res-val" id="moneyCount">300G</span>
         </div>
       </div>
 
@@ -1626,19 +1741,14 @@
             <span class="board-meta" id="interiorBonusLabel">満足度 +0%</span>
           </div>
           <canvas id="shopCanvas" aria-label="霧雨魔法店（店内マップ）"></canvas>
-          <div class="indoor-toolbar" role="toolbar" aria-label="店内家具の配置">
-            <button type="button" class="furn-btn" data-furn="sofa" title="床をクリックして配置（チップ+8%・評判UP）">
-              ソファ <span class="furn-cost">300G</span>
+          <div class="indoor-toolbar" role="toolbar" aria-label="商品棚の増設">
+            <button type="button" class="furn-btn shelf-add-btn" id="shelfAddBtn" title="カウンターの奥の壁に商品棚を増やします（1つの棚に商品を4個まで陳列）">
+              商品棚を増設 <span class="furn-cost" id="shelfAddCost">150G</span>
             </button>
-            <button type="button" class="furn-btn" data-furn="bookshelf" title="床をクリックして配置（チップ+12%・評判UP）">
-              大きな本棚 <span class="furn-cost">400G</span>
-            </button>
-            <button type="button" class="furn-btn" data-furn="crystal" title="床をクリックして配置（チップ+20%・評判+1）">
-              水晶玉 <span class="furn-cost">600G</span>
-            </button>
-            <button type="button" class="furn-btn demolish" data-furn="remove" title="配置した家具をクリックして撤去（半額返金）">
+            <button type="button" class="furn-btn demolish" data-furn="remove" title="押してから商品棚（または以前に置いた家具）をクリックして撤去（半額返金）">
               撤去
             </button>
+            <span class="shelf-info" id="shelfInfo">商品棚 0/0</span>
           </div>
         </div>
       </div>
@@ -1736,7 +1846,7 @@
             </svg>
             森の小さな井戸
           </span>
-          <span class="tool-cost">木材 4（水やり用）</span>
+          <span class="tool-cost">木材 4・魔石 1（水やり用）</span>
         </button>
 
         <button type="button" class="tool-btn demolish" data-tool="demolish">
@@ -1769,6 +1879,22 @@
   </div>
 
   <!-- 遊び方・画像差し替えヘルプ -->
+  <div class="modal-backdrop" id="chestModal" role="dialog" aria-modal="true" aria-labelledby="chestModalTitle">
+    <div class="modal-panel chest-panel">
+      <div class="modal-header">
+        <h2 class="modal-title" id="chestModalTitle">魔法のチェスト</h2>
+        <button type="button" class="icon-btn" id="closeChestBtn">閉じる</button>
+      </div>
+      <div class="modal-body">
+        <div class="chest-summary" id="chestSummary"></div>
+        <div class="chest-grid" id="chestGrid"></div>
+        <div class="chest-actions" id="chestActions"></div>
+        <div class="chest-upgrade" id="chestUpgrade"></div>
+        <div class="chest-note">素材は1スロットに同じ種類を5個まで入れられます。満タンのときに採取した分は拠点の地面に置かれ、空きができるとキャラが拾ってチェストに運びます。</div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
     <div class="modal-panel">
       <div class="modal-header">
@@ -1780,10 +1906,13 @@
           <div class="modal-section-title">基本の遊び方</div>
           <ul class="modal-list">
             <li>・「採取・指示」で木や光るキノコをクリックすると、魔理沙とアリスが歩いて採取し拠点へ運びます（同じ場所を再クリックで取消）。ドラッグでまとめて指示もできます。</li>
+            <li>・上のバーの「魔石」は、森にときどき現れる青い結晶の「光る鉱脈（岩）」を「採取・指示」でクリック（ドラッグでまとめて）すると採掘して1〜2個手に入ります。木やキノコより少し時間がかかります。鉱脈は時間がたつとまた現れます。</li>
+            <li>・「星の雫」は井戸で水を汲む（畑の水やり）たびに8%で見つかるレア素材です（博麗霊夢だと少し確率アップ）。見つけると頭上にキラキラの演出が出ます。</li>
+            <li>・魔石は「森の小さな井戸」の建築、エリクサー・万能薬、投資・強化のLv.3以降に必要です。魔石と星の雫で作れる上級商品「大賢者のエリクサー」「星屑の魔導書」は高単価・高評判です。</li>
             <li>・「採取・指示」はドラッグで範囲選択もできます。範囲内の木・キノコ・育ったポットをまとめて予約します。</li>
             <li>・「魔法の苗木（キノコ1）」で木を植えて増やせます。時間で育ち、井戸の近くなら2倍速です。育ったら「採取・指示」で伐採します。</li>
             <li>・「キノコ栽培ポット」は12秒でキノコが育ちます。育つと吹き出しが出るので、「採取・指示」でクリックすると収穫に向かいます（自動では回収しません）。「解体」で撤去すると素材の半分が戻ります。</li>
-            <li>・「魔法の畑（木材2）」の育て方：①空の畑をクリック（何も植えていない畑だけをドラッグで囲めばまとめて）して「光るキノコの種」か「魔法の薬草の種」を選ぶと、種まきの予約になります（種袋アイコン）。②手の空いたキャラが畑まで歩いて行って種をまきます。③まいた直後は「水やり待ち（水滴アイコン）」で、水やりが終わるまで成長ゲージは0%のままです。「森の小さな井戸（木材4）」があれば、キャラが水を汲んで水やりに行きます（井戸がないと「井戸が必要です」と出ます）。④水やりが終わると土が湿って成長スタート。実ったら吹き出しが出るので、「採取・指示」でクリック（ドラッグでまとめて）すると収穫に向かいます。予約中の畑をもう一度クリックすると取り消せます。</li>
+            <li>・「魔法の畑（木材2）」の育て方：①空の畑をクリック（何も植えていない畑だけをドラッグで囲めばまとめて）して「光るキノコの種」か「魔法の薬草の種」を選ぶと、種まきの予約になります（種袋アイコン）。②手の空いたキャラが畑まで歩いて行って種をまきます。③まいた直後は「水やり待ち（水滴アイコン）」で、水やりが終わるまで成長ゲージは0%のままです。「森の小さな井戸（木材4・魔石1）」があれば、キャラが水を汲んで水やりに行きます（井戸がないと「井戸が必要です」と出ます）。④水やりが終わると土が湿って成長スタート。実ったら吹き出しが出るので、「採取・指示」でクリック（ドラッグでまとめて）すると収穫に向かいます。予約中の畑をもう一度クリックすると取り消せます。</li>
           </ul>
         </div>
         <div>
@@ -1804,9 +1933,13 @@
             <li>・予約が入ると魔理沙かアリスが店内の調合釜へ歩いて制作し、完成すると商品の在庫が増えます。</li>
             <li>・お客さんはレジ前で完成品在庫から購入します。在庫が0個でも少し待ってくれるので、急いで作って間に合わせましょう！</li>
             <li>・画面右下の「優先度」ボタン（おまかせ／制作優先／建築優先／採取優先）で2人の役割分担を調整できます。</li>
-            <li>・店内下部のボタンから「ふかふかソファ（300G）」「大きな本棚（400G）」「キラキラ水晶玉（600G）」を床に配置できます。家具が増えるほどチップ＆評判がアップします！</li>
-            <li>・「投資・強化」タブでは、所持金を使って「店舗の拡張」（来店人数と家具を置ける床が増える）、「魔法の陳列棚」（売値アップ）、「魔理沙のホウキ強化」「アリスの人形増設」（作業スピードアップ）を Lv.5 まで強化できます。レベルが上がるほど必要なゴールドも増えます。</li>
-            <li>・「豪華な魔法店の看板（400G）」や「自動調合釜（800G）」を買うと店内の見た目も豪華になり、商品は全7種・お店ランクは全4段階あります。</li>
+            <li>・店内ウィンドウ下の「商品棚を増設（150Gから段階的に値上がり）」で、カウンター奥の壁に商品棚を最大6つまで増やせます（最初は2つ・1つの棚に4個まで）。「撤去」を押してから棚をクリックすると半額で撤去できます。</li>
+            <li>・制作した商品は、キャラが調合釜から商品棚まで歩いて並べます。棚の絵の上にも実際に並んだ商品が表示され、お客さんは棚の商品を注文し、買われると棚から1つ減ってゴールドと評判が入ります。棚がいっぱいだと新しい制作は予約できないので、棚を増設しましょう。棚が空のときは、これまでどおりお客さんが少し待ってくれます。</li>
+            <li>・チェストの管理ウィンドウでは、素材の枠をクリックして「1個売却」か「1枠まとめて売却」ができます（少額のゴールドになり、すぐ枠が空きます）。</li>
+            <li>・素材は店内の「魔法のチェスト」に保管されます。キャラは森で集めた素材を店の中まで運んで、チェストにしまいます（制作・建築で使う素材もチェストから）。チェストは最初4スロットで、1スロットに同じ素材を5個まで入れられます。店内のチェストか、上のバーの「チェスト」をクリックすると、中身の確認・売却（1個、または1枠まとめて）と、ゴールドでの枠の拡張（+2スロットずつ、最大12スロット）ができます。拡張すると見た目も豪華になります。</li>
+            <li>・チェストが満タンのときに集めた素材は、拠点（店の左前）の地面に置かれ、空きができるとキャラが拾ってチェストに運びます。地面の荷物がいっぱいになると、採取には行きません。</li>
+            <li>・「投資・強化」タブでは、所持金を使って「魔理沙のホウキ強化」「アリスの人形増設」（作業スピードアップ）を Lv.5 まで、「魔法のチェスト拡張」（収納スロット+2）を Lv.4 まで強化できます。レベルが上がるほど必要なゴールドも増えます。店内の商品を増やしたいときは、店内下の「商品棚を増設」を使います。</li>
+            <li>・「豪華な魔法店の看板（400G）」や「自動調合釜（800G）」を買うと店内の見た目も豪華になり、商品は全9種・お店ランクは全4段階あります。</li>
           </ul>
         </div>
         <div>
@@ -1898,7 +2031,7 @@
       lamp:      { label: '魔法のランプ', wood: 2, mushroom: 1, money: 0, buildTime: 2.8 },
       flowerbed: { label: 'お花畑プランター', wood: 0, mushroom: 0, money: 250, buildTime: 1.6 },
       farm:      { label: '魔法の畑', wood: 2, mushroom: 0, money: 0, buildTime: 2.2 },
-      well:      { label: '森の小さな井戸', wood: 4, mushroom: 0, money: 0, buildTime: 3.4 },
+      well:      { label: '森の小さな井戸', wood: 4, mushroom: 0, stone: 1, money: 0, buildTime: 3.4 },
       sapling:   { label: '魔法の苗木', wood: 0, mushroom: 1, money: 0, buildTime: 0 }, // 建物ではなく「若い木」を植える
     };
     const SAPLING_GROW_TIME = 60.0; // 苗木が木に育つ秒数（井戸の近くなら2倍速）
@@ -1909,12 +2042,22 @@
     const MUSH_PER_POT = 1;
     const CHOP_TIME = 2.4;
     const WILD_GATHER_TIME = 1.4;
+    const ORE_MINE_TIME = 3.8; // 光る鉱脈の採掘時間（木・キノコより長め）
+    const ORE_YIELD_MIN = 1; // 1回の採掘で得られる魔石
+    const ORE_YIELD_MAX = 2;
+    const ORE_INITIAL_COUNT = 3; // 最初から森にある鉱脈の数
+    const ORE_MAX_COUNT = 5; // 森に同時に存在できる鉱脈の上限
+    const ORE_RESPAWN_INTERVAL = 40; // 鉱脈が自然出現する判定間隔（秒）
+    // 星の雫のドロップ率（ここ1か所だけ変えればOK）。通常は 0.08 / 霊夢 0.14。STAR_DROP_TEST_MODE を true にすると常に100%（動作確認用）
+    const STAR_DROP_TEST_MODE = false;
+    const STAR_DROP_CHANCE = STAR_DROP_TEST_MODE ? 1.0 : 0.08; // 井戸で水を汲むたびの「星の雫」ドロップ率
+    const STAR_DROP_CHANCE_REIMU = STAR_DROP_TEST_MODE ? 1.0 : 0.14; // 霊夢の「幸運」で少しアップ
     const POT_HARVEST_TIME = 1.6; // アリスは2倍速で 0.8秒
 
     // =========================================================================
     // 商売・接客・商品ラインナップ・評判ランク・アップグレード定数
     // =========================================================================
-    const INITIAL_MONEY = 1000;
+    const INITIAL_MONEY = 300; // 序盤は地道に商品を売って資金を貯める
     const CUSTOMER_INTERVAL_MIN = 10.0; // 来店間隔の下限（秒）
     const CUSTOMER_INTERVAL_MAX = 45.0; // 来店間隔の上限（秒）
     const CUSTOMER_QUIET_CHANCE = 0.15; // 静かな時間帯（50〜75秒）が来る確率
@@ -1990,6 +2133,7 @@
         wood: 3,
         mushroom: 5,
         herb: 0,
+        stone: 1, // 魔石が必要な上級品
         price: 750,
         rep: 4,
         craftTime: 4.0,
@@ -2006,6 +2150,36 @@
         rep: 2,
         craftTime: 2.8,
       },
+      grandelixir: {
+        id: 'grandelixir',
+        category: 'medicine',
+        rare: true,
+        label: '極上・大賢者のエリクサー',
+        shortLabel: '大賢者のエリクサー',
+        wood: 0,
+        mushroom: 0,
+        herb: 2,
+        stone: 1,
+        star: 1,
+        price: 1800,
+        rep: 8,
+        craftTime: 5.0,
+      },
+      grimoire: {
+        id: 'grimoire',
+        category: 'goods',
+        rare: true,
+        label: '星屑の魔導書',
+        shortLabel: '星屑の魔導書',
+        wood: 2,
+        mushroom: 0,
+        herb: 0,
+        stone: 2,
+        star: 1,
+        price: 2200,
+        rep: 10,
+        craftTime: 5.5,
+      },
       panacea: {
         id: 'panacea',
         category: 'medicine',
@@ -2014,12 +2188,13 @@
         wood: 0,
         mushroom: 2,
         herb: 2,
+        stone: 1, // 魔石が必要な上級品
         price: 500,
         rep: 4,
         craftTime: 3.8,
       },
     };
-    const PRODUCT_ORDER = ['soup', 'charcoal', 'potion', 'dollkit', 'elixir', 'herbtea', 'panacea'];
+    const PRODUCT_ORDER = ['soup', 'charcoal', 'potion', 'dollkit', 'elixir', 'herbtea', 'panacea', 'grandelixir', 'grimoire'];
 
     // 制作タブの分類。商品を追加するときは PRODUCTS に category を付け、PRODUCT_ORDER に id を足すだけで
     // 該当カテゴリのタブに並びます（表示順は PRODUCT_ORDER の順）。新しい分類はここに1行足してください。
@@ -2074,33 +2249,85 @@
     const BROOM_GATHER_PER_LV = 0.12;
     const DOLLS_WORK_PER_LV = 0.15;
     const DOLLS_WALK_PER_LV = 0.06;
+    // 素材は店内の「魔法のチェスト」に保管する。チェストは「スロット」制で、1スロットに同じ素材を最大5個まで。
+    // 素材の個数は state.resources が持ち（制作・建築の消費はこれまで通り）、スロットは個数から並べて表示・判定する。
+    const CHEST_SLOT_CAP = 5; // 1スロットに入る同じ素材の最大数
+    const CHEST_BASE_SLOTS = 4; // 初期スロット数
+    const CHEST_SLOT_STEP = 2; // 拡張1回で増えるスロット数
+    const CHEST_MAX_LEVEL = 4; // 4→6→8→10→12 スロット
+    const CHEST_KINDS = ['wood', 'mushroom', 'herb', 'stone', 'star']; // スロットに並ぶ順
+    const STORAGE_LABELS = { wood: '木材', mushroom: 'キノコ', herb: '薬草', stone: '魔石', star: '星の雫' };
+    const CHEST_SELL_PRICE = { wood: 4, mushroom: 6, herb: 8, stone: 35, star: 120 }; // 売却額（1個）
+    const GROUND_DROP_LIMIT = 8; // 拠点の地面に置ける荷物の上限（これ以上は採取に行かない）
+    // 商品棚：カウンターの奥の壁に並ぶ。完成した商品はキャラが棚に並べ、お客さんは棚の商品を買う
+    const SHELF_SLOTS = 4; // 1つの商品棚に並べられる個数
+    const SHELF_X0 = 0.5;
+    const SHELF_STEP = 1.85;
+    const SHELF_W = 1.78;
+    const SHELF_Y = 0.42;
+    const SHELF_H = 1.38;
+    const SHELF_MAX = 6;
+    const SHELF_ORDER = [2, 3, 1, 4, 0, 5]; // 増設する順（中央から外側へ）
+    const SHELF_ADD_COSTS = { 2: 150, 3: 300, 4: 600, 5: 1000 }; // いま持っている棚の数 → 次の増設費用
+    const CHEST_SPOT = { x: 8.35, y: 3.45 }; // 店内のチェストの位置
+    const CHEST_STAND = { x: 8.35, y: 4.35 }; // チェストの前に立つ位置
+    const GROUND_DROP_SPOTS = [
+      { x: 8, y: 11 }, { x: 7, y: 11 }, { x: 8, y: 10 }, { x: 7, y: 10 },
+      { x: 8, y: 12 }, { x: 7, y: 12 }, { x: 6, y: 11 }, { x: 6, y: 10 },
+    ];
     const INVEST_DEFS = {
+      chest: {
+        id: 'chest',
+        group: 'chest',
+        label: '魔法のチェスト拡張',
+        costs: [300, 700, 1500, 3000],
+        maxLevel: CHEST_MAX_LEVEL,
+        hint: '店内のチェストの収納スロットが+2増える（4→6→8→10→12）。見た目も豪華に！',
+      },
       expand: {
         id: 'expand',
         label: '店舗の拡張',
         costs: [300, 700, 1300, 2200, 3500],
+        stones: [0, 0, 1, 2, 3],
+        stars: [0, 0, 0, 0, 1],
         hint: '店内の使える床と、同時に来店できるお客さんの人数が増える',
       },
       shelf: {
         id: 'shelf',
-        label: '魔法の陳列棚',
+        label: '魔法の値付け強化',
         costs: [300, 700, 1400, 2600, 4500],
+        stones: [0, 0, 1, 2, 3],
+        stars: [0, 0, 0, 0, 1],
         hint: '商品の売値が段階的にアップする',
       },
       broom: {
         id: 'broom',
         label: '魔理沙のホウキ強化',
         costs: [250, 600, 1100, 1800, 3000],
+        stones: [0, 0, 1, 2, 3],
+        stars: [0, 0, 0, 0, 1],
         hint: '魔理沙の移動と採取が速くなる',
       },
       dolls: {
         id: 'dolls',
         label: 'アリスの人形増設',
         costs: [250, 600, 1100, 1800, 3000],
+        stones: [0, 0, 1, 2, 3],
+        stars: [0, 0, 0, 0, 1],
         hint: 'アリスの建築・制作・収穫が速くなる（上海人形が手伝う）',
       },
     };
-    const INVEST_ORDER = ['expand', 'shelf', 'broom', 'dolls'];
+    const INVEST_ORDER = ['broom', 'dolls', 'chest'];
+    // 廃止した投資項目（旧セーブで買っていたレベルは、読み込み時にゴールドを全額返金する）
+    const LEGACY_INVEST_REFUND = {
+      expand: [300, 700, 1300, 2200, 3500],
+      shelf: [300, 700, 1400, 2600, 4500],
+    };
+    // 投資・強化タブの見出しとグループ
+    const INVEST_GROUPS = [
+      { title: '強化', note: '魔理沙・アリスの作業スピードと、素材を保管する魔法のチェスト（店内のチェストをクリックで中身の管理）', ids: ['broom', 'dolls', 'chest'] },
+    ];
+    const LEGACY_STORAGE_IDS = ['storageWood', 'storageMush', 'storageHerb', 'storageStone', 'storageStar', 'storage'];
 
     const CUSTOMER_TYPES = [
       {
@@ -2121,7 +2348,7 @@
         name: 'パチュリー',
         weight: 0.95,
         vip: true,
-        preferred: ['potion', 'elixir', 'herbtea', 'panacea'],
+        preferred: ['potion', 'elixir', 'herbtea', 'panacea', 'grimoire', 'grandelixir'],
         borderColor: '#9b6ee8',
         orderLines: ['実験用の薬を頼むわ'],
         productLines: {
@@ -2154,7 +2381,7 @@
         name: '十六夜咲夜',
         weight: 0.85,
         vip: true,
-        preferred: ['soup', 'herbtea', 'herbtea', 'dollkit', 'elixir', 'panacea'],
+        preferred: ['soup', 'herbtea', 'herbtea', 'dollkit', 'elixir', 'panacea', 'grandelixir'],
         borderColor: '#6d88b5',
         orderLines: ['お嬢様のお茶に合うハーブティーを'],
         productLines: {
@@ -2417,6 +2644,11 @@
     const RECRUIT_ORDER = ['reimu'];
     const REIMU_SALE_BONUS = 1.2;
     const REIMU_TIP_BONUS = 0.1;
+    const ORE_DIALOGUES = {
+      marisa: ['この青いの、魔力がびんびんするぜ！', '魔石ゲットのチャンスだぜ！', 'ガツンと掘ってやるぜ！'],
+      alice: ['これは良質な魔力結晶ね', '人形の核に使えそうだわ', '丁寧に削り出しましょう'],
+      reimu: ['これ、高く売れたりしないかしら', '光る石ね…お賽銭の足しになる？', '重いわね…でも掘るわよ'],
+    };
     const REIMU_LUCK_CHOP = 0.18; // 木を切ったとき、木材+1
     const REIMU_LUCK_MUSHROOM = 0.28; // 野生キノコを採ったとき、薬草+1（レア素材）
 
@@ -2468,11 +2700,23 @@
     // アップデート情報（画面右のパネルに表示）。新しい更新は配列の「先頭」に1ブロック足すだけ。
     // items は短く端的に。tag: 'NEW'=今回の更新 / 'FIX'=調整・修正
     // =========================================================================
+    for (const cid of Object.keys(ORE_DIALOGUES)) {
+      if (DIALOGUES[cid]) DIALOGUES[cid].mine = ORE_DIALOGUES[cid];
+    }
+
     const UPDATE_LOG = [
       {
         date: '12/22',
         title: '序盤バランス・栽培の手応え',
         items: [
+          { tag: 'FIX', text: '投資・強化から「店舗の拡張」と「魔法の値付け強化」を削除（払った分は返金。同時に来店できる人数は評判ランクで決まります）' },
+          { tag: 'NEW', text: '店内の「商品棚」システム：棚を増設して商品を陳列。制作した商品はキャラが棚に並べ、お客さんは棚の商品を買います（ソファ等の家具ボタンは廃止）' },
+          { tag: 'NEW', text: 'チェストの整理は「1個売却」「1枠まとめて売却」に（破棄ボタンは廃止）' },
+          { tag: 'NEW', text: '素材は店内の「魔法のチェスト」（4スロット・1枠5個）に保管。クリックで中身の管理、ゴールドで枠を拡張（最大12）。キャラはチェストまで運びます' },
+          { tag: 'FIX', text: '素材ごとの保管上限と個別倉庫拡張は廃止し、チェストのスロット制に置き換え（旧セーブは強化レベルを引き継ぎ）' },
+          { tag: 'FIX', text: '初期所持金を1000Gから300Gに引き下げ。序盤は商品を売って資金を貯めましょう' },
+          { tag: 'NEW', text: '新素材「魔石」（森の光る鉱脈を採取・指示で採掘）と「星の雫」（井戸で水を汲むと8%でレア発見）を追加' },
+          { tag: 'NEW', text: '上級商品「大賢者のエリクサー」「星屑の魔導書」を制作タブに追加。エリクサー・万能薬・井戸・投資Lv.3〜に魔石が必要に' },
           { tag: 'NEW', text: '畑の育て方を変更：種まき予約→キャラが種まき→水やり→成長→収穫。水やりまで育ちません' },
           { tag: 'FIX', text: '店内で休憩中に新しい指示を出すと、ワープせず店内を歩いて出口から向かうように' },
           { tag: 'NEW', text: '何も植えていない畑だけをドラッグ選択すると、まとめて種まきできます' },
@@ -2527,6 +2771,12 @@
     const woodCountEl = document.getElementById('woodCount');
     const mushroomCountEl = document.getElementById('mushroomCount');
     const herbCountEl = document.getElementById('herbCount');
+    const chestBtnEl = document.getElementById('chestBtn');
+    const chestModalEl = document.getElementById('chestModal');
+    const stoneCountEl = document.getElementById('stoneCount');
+    const starCountEl = document.getElementById('starCount');
+    const resStoneBox = document.getElementById('resStoneBox');
+    const resStarBox = document.getElementById('resStarBox');
     const resWoodBox = document.getElementById('resWoodBox');
     const resMushBox = document.getElementById('resMushBox');
     const resHerbBox = document.getElementById('resHerbBox');
@@ -2570,6 +2820,7 @@
     let gameSpeed = 1;
     let toastTimer = 0;
     let regrowTimer = 0;
+    let oreTimer = 18; // 旧セーブに鉱脈がなくても、起動して少しで最初の鉱脈が出る
     let smokeTimer = 0;
 
     let state = null;
@@ -2606,6 +2857,21 @@
       return () => {
         s = (s * 1664525 + 1013904223) >>> 0;
         return s / 4294967296;
+      };
+    }
+
+    function makeOreResource(x, y, rnd = Math.random) {
+      return {
+        kind: 'ore',
+        x,
+        y,
+        marked: false,
+        claimedBy: null,
+        workProgress: 0,
+        variant: rnd(),
+        shake: 0,
+        scale: 0.92 + rnd() * 0.18,
+        phase: rnd() * Math.PI * 2,
       };
     }
 
@@ -2737,15 +3003,36 @@
       return c.priority === 'shop' || !!c.indoor || !!(c.task && (c.task.type === 'serve' || c.task.type === 'standby'));
     }
 
+    // 井戸で水を汲むたびに、低確率で「星の雫」が見つかる（霊夢がいると少しだけ確率アップ）
+    function rollStarDrop(ch) {
+      const chance = ch && ch.id === 'reimu' ? STAR_DROP_CHANCE_REIMU : STAR_DROP_CHANCE;
+      if (Math.random() >= chance) return false;
+      if (storeResource('star', 1) < 1) {
+        showToast('星の雫を見つけました！チェストが満タンなので拠点に置きました（空きができると拾いに行きます）');
+      }
+      bumpResourceUI('star');
+      syncResourceUI();
+      Sound.coin();
+      Sound.buildDone();
+      addPopup(ch.x, ch.y - 1.2, '✨ 星の雫を発見！（レア！）', '#ffe27a');
+      spawnBurst(ch.x, ch.y - 0.5, 28, ['#ffe27a', '#fff7c2', '#ffffff', '#ffb74d'], 2.4, 4.2, true);
+      if (ch.task && Number.isFinite(ch.task.wellX)) {
+        spawnBurst(ch.task.wellX + 0.5, ch.task.wellY + 0.3, 20, ['#ffe27a', '#fff7c2', '#8ce0ff'], 2.0, 3.6, true);
+      }
+      showToast(`✨ ${ch.name || 'キャラ'}が井戸で「星の雫」を見つけた！（レア！）`);
+      saveGame();
+      return true;
+    }
+
     // 霊夢の採集の幸運：レア素材（薬草）や木材のおまけ
     function reimuGatherLuck(ch, kind) {
       if (!ch || ch.id !== 'reimu') return;
       if (kind === 'chop' && Math.random() < REIMU_LUCK_CHOP) {
-        state.resources.wood += 1;
+        storeResource('wood', 1, { x: ch.x, y: ch.y - 1.3 });
         bumpResourceUI('wood');
         addPopup(ch.x, ch.y - 1.0, '幸運！木材+1', '#ffd9a8');
       } else if (kind === 'mushroom' && Math.random() < REIMU_LUCK_MUSHROOM) {
-        state.resources.herb = (state.resources.herb ?? 0) + 1;
+        storeResource('herb', 1, { x: ch.x, y: ch.y - 1.3 });
         bumpResourceUI('herb');
         addPopup(ch.x, ch.y - 1.0, '幸運！薬草を発見', '#c8ff9e');
         spawnBurst(ch.x, ch.y - 0.5, 8, ['#9ee86f', '#fff5b8', '#ffd966'], 1.4, 2.4, true);
@@ -2909,6 +3196,21 @@
         mushPlaced++;
       }
 
+      // 光る鉱脈（魔石が採れる岩）を最初に少しだけ配置
+      let orePlaced = 0;
+      attempts = 0;
+      while (orePlaced < ORE_INITIAL_COUNT && attempts < 600) {
+        attempts++;
+        const x = Math.floor(rand() * COLS);
+        const y = Math.floor(rand() * ROWS);
+        if (isShopTile(x, y)) continue;
+        if (x >= 8 && x <= 16 && y >= 5 && y <= 13) continue;
+        const cell = grid[y][x];
+        if (cell.resource) continue;
+        cell.resource = makeOreResource(x, y, rand);
+        orePlaced++;
+      }
+
       const fireflies = createDefaultFireflies(rand);
 
       // 森の端をさまよう小さな影の毛玉（壁でしっかりブロックされる演出用）
@@ -2943,9 +3245,11 @@
         mapSeed,
         grid,
         resources: {
-          wood: 6,     // 初期木材 6個
+          wood: 5,     // 初期木材 5個（初期上限5）
           mushroom: 2, // 初期キノコ 2個
           herb: 2,     // 初期魔法の薬草 2個
+          stone: 0,    // 魔石（光る鉱脈から採掘）
+          star: 0,     // 星の雫（井戸のレアドロップ）
         },
         money: INITIAL_MONEY,
         reputation: 0,
@@ -2964,7 +3268,10 @@
           sign: false,
           cauldron: false,
         },
-        invest: { expand: 0, shelf: 0, broom: 0, dolls: 0 },
+        invest: Object.fromEntries(INVEST_ORDER.map((id) => [id, 0])),
+        groundDrops: [],
+        dropCounter: 0,
+        shelfPos: [2, 3],
         interiorFurniture: [],
         indoorParticles: [],
         indoorPopups: [],
@@ -3053,6 +3360,8 @@
             wood: Math.max(0, Math.floor(state.resources.wood)),
             mushroom: Math.max(0, Math.floor(state.resources.mushroom)),
             herb: Math.max(0, Math.floor(state.resources.herb ?? 0)),
+            stone: Math.max(0, Math.floor(state.resources.stone ?? 0)),
+            star: Math.max(0, Math.floor(state.resources.star ?? 0)),
           },
           money: Math.max(0, Math.floor(state.money ?? INITIAL_MONEY)),
           reputation: Math.max(0, Math.floor(state.reputation ?? 0)),
@@ -3067,6 +3376,9 @@
             cauldron: !!state.upgrades?.cauldron,
           },
           invest: Object.fromEntries(INVEST_ORDER.map((id) => [id, getInvestLevel(id)])),
+          groundDrops: (state.groundDrops || []).map((d) => ({ id: d.id, kind: d.kind, amount: d.amount, x: d.x, y: d.y })),
+          dropCounter: state.dropCounter || 0,
+          shelfPos: (state.shelfPos || [2, 3]).slice(),
           interiorFurniture: (state.interiorFurniture || []).map((f) => ({
             id: f.id,
             kind: f.kind,
@@ -3128,7 +3440,7 @@
 
         for (const r of data.resourcesList) {
           if (!r || !inBounds(r.x, r.y) || isShopTile(r.x, r.y)) continue;
-          if (r.kind !== 'tree' && r.kind !== 'mushroom') continue;
+          if (r.kind !== 'tree' && r.kind !== 'mushroom' && r.kind !== 'ore') continue;
           grid[r.y][r.x].resource = {
             kind: r.kind,
             x: r.x,
@@ -3229,7 +3541,7 @@
             // 旧セーブは優先度が全体共通だったので、両キャラに引き継ぐ
             const legacyPrio = ['auto', 'craft', 'build', 'gather'].includes(data.priority) ? data.priority : 'auto';
             target.priority = CHAR_PRIORITY_LABELS[savedCh.priority] ? savedCh.priority : legacyPrio;
-            if (savedCh.carrying && (savedCh.carrying.kind === 'wood' || savedCh.carrying.kind === 'mushroom' || savedCh.carrying.kind === 'herb')) {
+            if (savedCh.carrying && (savedCh.carrying.kind === 'wood' || savedCh.carrying.kind === 'mushroom' || savedCh.carrying.kind === 'herb' || savedCh.carrying.kind === 'stone')) {
               const amt = Number(savedCh.carrying.amount);
               if (Number.isFinite(amt) && amt > 0) {
                 target.carrying = { kind: savedCh.carrying.kind, amount: amt };
@@ -3264,8 +3576,27 @@
             wood: Math.max(0, Math.floor(wood)),
             mushroom: Math.max(0, Math.floor(mushroom)),
             herb: Number.isFinite(savedHerb) ? Math.max(0, Math.floor(savedHerb)) : 2,
+            stone: Number.isFinite(Number(data.resources.stone)) ? Math.max(0, Math.floor(Number(data.resources.stone))) : 0,
+            star: Number.isFinite(Number(data.resources.star)) ? Math.max(0, Math.floor(Number(data.resources.star))) : 0,
           },
+          legacyRefund: (() => {
+            let sum = 0;
+            for (const [k, tbl] of Object.entries(LEGACY_INVEST_REFUND)) {
+              const lv = Math.max(0, Math.min(5, Math.floor(Number(data.invest?.[k]) || 0)));
+              for (let i = 0; i < lv; i++) sum += tbl[i];
+            }
+            return sum;
+          })(),
           wellSeeded: true,
+          groundDrops: (Array.isArray(data.groundDrops) ? data.groundDrops : [])
+            .filter((d) => d && CHEST_KINDS.includes(d.kind) && Number(d.amount) > 0)
+            .map((d, i) => ({ id: Number(d.id) || i + 1, kind: d.kind, amount: Math.floor(Number(d.amount)), x: Math.floor(Number(d.x)) || 8, y: Math.floor(Number(d.y)) || 11, claimedBy: null })),
+          dropCounter: Number(data.dropCounter) || 0,
+          shelfPos: (() => {
+            const raw = Array.isArray(data.shelfPos) ? data.shelfPos.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n < SHELF_MAX) : [];
+            const uniq = [...new Set(raw)];
+            return uniq.length > 0 ? uniq : [2, 3];
+          })(),
           money: Number.isFinite(Number(data.money)) ? Math.max(0, Math.floor(Number(data.money))) : INITIAL_MONEY,
           reputation: Number.isFinite(Number(data.reputation)) ? Math.max(0, Math.floor(Number(data.reputation))) : 0,
           inventory: Object.fromEntries(
@@ -3294,7 +3625,7 @@
             cauldron: !!data.upgrades?.cauldron,
           },
           invest: Object.fromEntries(
-            INVEST_ORDER.map((id) => [id, Math.max(0, Math.min(INVEST_MAX_LEVEL, Math.floor(Number(data.invest?.[id]) || 0)))])
+            INVEST_ORDER.map((id) => [id, Math.max(0, Math.min(getInvestMaxLevel(id), Math.floor(Number(data.invest?.[id] ?? (id === 'chest' ? Math.max(0, ...LEGACY_STORAGE_IDS.map((k) => Number(data.invest?.[k]) || 0)) : 0)) || 0)))])
           ),
           interiorFurniture: Array.isArray(data.interiorFurniture)
             ? data.interiorFurniture
@@ -3325,6 +3656,14 @@
           shopBounce: 0,
           uidCounter: maxId,
         };
+
+        // 廃止した投資（店舗の拡張・魔法の値付け強化）で払ったゴールドを返金
+        if (state.legacyRefund > 0) {
+          const refund = state.legacyRefund;
+          state.money += refund;
+          setTimeout(() => showToast(`廃止した「店舗の拡張」「魔法の値付け強化」の分として ${refund}G を返金しました`), 2000);
+        }
+        delete state.legacyRefund;
 
         // キャラが壁の中に入っていたら安全な隣マスへ退避し、運搬中なら納品経路を再構築
         for (const ch of state.characters) {
@@ -3368,7 +3707,7 @@
       if (!inBounds(x, y)) return false;
       if (isShopTile(x, y)) return false;
       const cell = state.grid[y][x];
-      if (cell.resource && cell.resource.kind === 'tree') return false;
+      if (cell.resource && (cell.resource.kind === 'tree' || cell.resource.kind === 'ore')) return false;
       if (cell.building) {
         if (cell.building.kind === 'wall') return false;
         if (cell.building.kind === 'pot') return false;
@@ -3502,7 +3841,7 @@
     }
 
     function bumpResourceUI(kind) {
-      const el = kind === 'wood' ? resWoodBox : kind === 'money' ? resMoneyBox : kind === 'herb' ? resHerbBox : resMushBox;
+      const el = kind === 'wood' ? resWoodBox : kind === 'money' ? resMoneyBox : kind === 'herb' ? resHerbBox : kind === 'stone' ? resStoneBox : kind === 'star' ? resStarBox : resMushBox;
       if (!el) return;
       el.classList.remove('bump');
       void el.offsetWidth;
@@ -3511,9 +3850,27 @@
     }
 
     function syncResourceUI() {
-      woodCountEl.textContent = state.resources.wood;
-      mushroomCountEl.textContent = state.resources.mushroom;
-      herbCountEl.textContent = state.resources.herb ?? 0;
+      const setRes = (el, kind) => {
+        const n = Math.floor(state.resources[kind] ?? 0);
+        const full = getChestRoom(kind) < 1;
+        el.textContent = String(n);
+        el.classList.toggle('full', full);
+        el.parentElement.title = `${STORAGE_LABELS[kind]}：${n}個（魔法のチェストに保管）` + (full ? ' チェストに空きがありません' : '');
+      };
+      setRes(woodCountEl, 'wood');
+      setRes(mushroomCountEl, 'mushroom');
+      setRes(herbCountEl, 'herb');
+      setRes(stoneCountEl, 'stone');
+      setRes(starCountEl, 'star');
+      if (chestBtnEl) {
+        const used = getChestSlotsUsed();
+        const total = getChestSlotCount();
+        const gd = getGroundDropTotal();
+        chestBtnEl.querySelector('.chest-use').textContent = `${used}/${total}枠`;
+        chestBtnEl.classList.toggle('full', used >= total);
+        chestBtnEl.title = `魔法のチェスト：${used}/${total}スロット使用中` + (gd > 0 ? `（拠点に荷物${gd}個）` : '') + ' クリックで管理';
+      }
+      if (chestModalEl && chestModalEl.classList.contains('open')) renderChestWindow();
       moneyCountEl.textContent = `${Math.floor(state.money ?? INITIAL_MONEY)}G`;
       refreshToolAffordability();
       syncShopUI();
@@ -3541,30 +3898,39 @@
 
     function getProductCost(productId) {
       const base = PRODUCTS[productId];
-      if (!base) return { wood: 0, mushroom: 0, herb: 0 };
+      if (!base) return { wood: 0, mushroom: 0, herb: 0, stone: 0, star: 0 };
       const bWood = base.wood || 0;
       const bMush = base.mushroom || 0;
       const bHerb = base.herb || 0;
+      // 魔石・星の雫は貴重なので、自動調合釜の素材削減は対象外
+      const bStone = base.stone || 0;
+      const bStar = base.star || 0;
       if (state && state.upgrades && state.upgrades.cauldron) {
         return {
           wood: bWood > 0 ? Math.max(1, bWood - 1) : 0,
           mushroom: bMush > 0 ? Math.max(1, bMush - 1) : 0,
           herb: bHerb > 0 ? Math.max(1, bHerb - 1) : 0,
+          stone: bStone,
+          star: bStar,
         };
       }
-      return { wood: bWood, mushroom: bMush, herb: bHerb };
+      return { wood: bWood, mushroom: bMush, herb: bHerb, stone: bStone, star: bStar };
     }
 
     // ---- 投資・強化の効果 ----
+    function getInvestMaxLevel(id) {
+      return (INVEST_DEFS[id] && INVEST_DEFS[id].maxLevel) || INVEST_MAX_LEVEL;
+    }
+
     function getInvestLevel(id, src = state) {
       const v = src && src.invest ? Number(src.invest[id]) : 0;
-      return Math.max(0, Math.min(INVEST_MAX_LEVEL, Math.floor(v) || 0));
+      return Math.max(0, Math.min(getInvestMaxLevel(id), Math.floor(v) || 0));
     }
 
     // lv を渡したときは「店舗拡張だけの上限」（表示用）、渡さないときは評判ランクの上限も加味した実際の上限
     function getMaxCustomers(lv) {
       if (lv !== undefined) return CUSTOMER_MAX_QUEUE + lv;
-      return Math.min(CUSTOMER_MAX_QUEUE + getInvestLevel('expand'), getShopRank().maxCust);
+      return Math.min(CUSTOMER_MAX_QUEUE + 1, getShopRank().maxCust); // 店舗拡張は廃止：評判ランクの上限（最大4人）
     }
 
     function getIndoorUnlock(lv = getInvestLevel('expand')) {
@@ -3602,7 +3968,110 @@
       return 1;
     }
 
+    // ---- 魔法のチェスト（スロット制の保管） ----
+    function getChestSlotCount(lv = getInvestLevel('chest')) {
+      return CHEST_BASE_SLOTS + CHEST_SLOT_STEP * lv;
+    }
+
+    function getKindSlots(n) {
+      return Math.ceil(Math.max(0, Math.floor(n)) / CHEST_SLOT_CAP);
+    }
+
+    function getChestSlotsUsed() {
+      let used = 0;
+      for (const k of CHEST_KINDS) used += getKindSlots(state.resources[k] ?? 0);
+      return used;
+    }
+
+    // チェストの中身を「スロット」の並びにする（空きは null）。旧セーブで溢れている分は後ろに足して表示する
+    function getChestLayout() {
+      const slots = [];
+      for (const k of CHEST_KINDS) {
+        let n = Math.max(0, Math.floor(state.resources[k] ?? 0));
+        while (n > 0) {
+          const take = Math.min(CHEST_SLOT_CAP, n);
+          slots.push({ kind: k, n: take });
+          n -= take;
+        }
+      }
+      const total = getChestSlotCount();
+      while (slots.length < total) slots.push(null);
+      return slots;
+    }
+
+    // その素材をあと何個チェストに入れられるか
+    function getChestRoom(kind) {
+      let others = 0;
+      for (const k of CHEST_KINDS) if (k !== kind) others += getKindSlots(state.resources[k] ?? 0);
+      return Math.max(0, (getChestSlotCount() - others) * CHEST_SLOT_CAP - Math.floor(state.resources[kind] ?? 0));
+    }
+
+    function getGroundDropTotal() {
+      return (state.groundDrops || []).reduce((a, d) => a + d.amount, 0);
+    }
+
+    // 拠点の地面に荷物を置く（チェストが満タンのとき）。空きができるとキャラが拾ってチェストへ運ぶ
+    function placeGroundDrop(kind, amount) {
+      if (!state.groundDrops) state.groundDrops = [];
+      const same = state.groundDrops.find((d) => d.kind === kind);
+      if (same) {
+        same.amount += amount;
+        return;
+      }
+      const free = GROUND_DROP_SPOTS.filter((sp) => !state.groundDrops.some((d) => d.x === sp.x && d.y === sp.y));
+      const spot = free.find((sp) => isWalkable(sp.x, sp.y)) || free[0] || GROUND_DROP_SPOTS[0];
+      state.groundDrops.push({ id: (state.dropCounter = (state.dropCounter || 0) + 1), kind, amount, x: spot.x, y: spot.y, claimedBy: null });
+    }
+
+    // 素材を受け取る。チェストに入る分だけ入れ、残りは拠点の地面に置く。チェストに入った個数を返す
+    function storeResource(kind, amount, announceAt) {
+      const added = Math.min(amount, getChestRoom(kind));
+      if (added > 0) state.resources[kind] = (state.resources[kind] ?? 0) + added;
+      const rest = amount - added;
+      if (rest > 0) {
+        placeGroundDrop(kind, rest);
+        if (announceAt) addPopup(announceAt.x, announceAt.y, `チェストが満タン！${STORAGE_LABELS[kind]}${rest}個は拠点に置いた`, '#ff9a8a');
+      }
+      return added;
+    }
+
+    // 採取系タスクが受け取る素材
+    function getTaskYieldKind(t) {
+      if (!t) return null;
+      if (t.type === 'chop') return 'wood';
+      if (t.type === 'wildMushroom' || t.type === 'harvestPot') return 'mushroom';
+      if (t.type === 'mineOre') return 'stone';
+      if (t.type === 'harvestFarm') {
+        const fb = state.grid[t.y] && state.grid[t.y][t.x] ? state.grid[t.y][t.x].building : null;
+        const seed = fb && fb.crop ? FARM_SEEDS[fb.crop] : null;
+        return seed ? seed.yieldKind : null;
+      }
+      return null;
+    }
+
+    // チェストに空きがある、または拠点の荷物置き場にまだ余裕があるときだけ採取に向かう
+    function taskHasStorageRoom(t) {
+      const kind = getTaskYieldKind(t);
+      if (!kind) return true;
+      return getChestRoom(kind) >= 1 || getGroundDropTotal() < GROUND_DROP_LIMIT;
+    }
+
+    function discardFromChest(kind, n, sell) {
+      const have = Math.floor(state.resources[kind] ?? 0);
+      const take = Math.min(n, have);
+      if (take <= 0) return 0;
+      state.resources[kind] = have - take;
+      if (sell) {
+        state.money = (state.money ?? 0) + CHEST_SELL_PRICE[kind] * take;
+        bumpResourceUI('money');
+      }
+      syncResourceUI();
+      saveGame();
+      return take;
+    }
+
     function getInvestEffectText(id, lv) {
+      if (id === 'chest') return `収納 ${getChestSlotCount(lv)}スロット（各5個まで・最大${getChestSlotCount(lv) * CHEST_SLOT_CAP}個）`;
       if (id === 'expand') return `来店 最大${getMaxCustomers(lv)}人・家具を置ける床 ${countUnlockedTiles(lv)}マス`;
       if (id === 'shelf') return `商品の売値 ×${getShelfMult(lv).toFixed(1)}`;
       if (id === 'broom') return `移動 +${Math.round(BROOM_WALK_PER_LV * lv * 100)}%・採取 +${Math.round(BROOM_GATHER_PER_LV * lv * 100)}%`;
@@ -3641,7 +4110,9 @@
       const cost = getProductCost(productId);
       return state.resources.wood >= cost.wood
         && state.resources.mushroom >= cost.mushroom
-        && (state.resources.herb ?? 0) >= (cost.herb || 0);
+        && (state.resources.herb ?? 0) >= (cost.herb || 0)
+        && (state.resources.stone ?? 0) >= (cost.stone || 0)
+        && (state.resources.star ?? 0) >= (cost.star || 0);
     }
 
     function canFulfillProduct(productId) {
@@ -3656,10 +4127,18 @@
         showToast(`「${prod.label}」の素材が足りません！`, true);
         return;
       }
+      const carryingProducts = state.characters.filter((c) => c.stocking).length;
+      if (getShelfStockTotal() + (state.craftQueue || []).length + carryingProducts >= getShelfCapacity()) {
+        Sound.error();
+        showToast('商品棚がいっぱいです！店内下部の「商品棚を増設」で棚を増やすか、商品が売れるのを待ちましょう', true);
+        return;
+      }
       const cost = getProductCost(productId);
       state.resources.wood -= cost.wood;
       state.resources.mushroom -= cost.mushroom;
       state.resources.herb = Math.max(0, (state.resources.herb ?? 0) - (cost.herb || 0));
+      state.resources.stone = Math.max(0, (state.resources.stone ?? 0) - (cost.stone || 0));
+      state.resources.star = Math.max(0, (state.resources.star ?? 0) - (cost.star || 0));
 
       const job = {
         id: state.uidCounter++,
@@ -3729,6 +4208,12 @@
       if (productId === 'panacea') {
         return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="9.5" y="2.5" width="5" height="2.6" fill="#f2c85b" stroke="#66400e" stroke-width="1"/><path d="M9 5h6v3.2L19 14a5 5 0 0 1-4.2 7.5H9.2A5 5 0 0 1 5 14l4-5.8z" fill="#ecfff5" stroke="#1f5e53" stroke-width="1.3"/><path d="M6.8 14.2a3.6 3.6 0 0 0 2.8 5.8h4.8a3.6 3.6 0 0 0 2.8-5.8L14.5 11.5h-5z" fill="#68e8a8"/><circle cx="12" cy="15.8" r="2.2" fill="#fff5a8"/></svg>';
       }
+      if (productId === 'grandelixir') {
+        return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="9.5" y="2.5" width="5" height="2.6" fill="#ffd84a" stroke="#7d5200" stroke-width="1"/><path d="M9 5h6v3.2L19 14a5 5 0 0 1-4.2 7.5H9.2A5 5 0 0 1 5 14l4-5.8z" fill="#fff9e0" stroke="#7d5200" stroke-width="1.3"/><path d="M6.8 14.2a3.6 3.6 0 0 0 2.8 5.8h4.8a3.6 3.6 0 0 0 2.8-5.8L14.5 11.5h-5z" fill="#ffd84a"/><path d="M12 12.6l1 2.2 2.3.2-1.8 1.5.6 2.3-2.1-1.3-2.1 1.3.6-2.3-1.8-1.5 2.3-.2z" fill="#fffbe0"/></svg>';
+      }
+      if (productId === 'grimoire') {
+        return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 4.5h12.5a3 3 0 0 1 3 3V19H7a3 3 0 0 1-3-3z" fill="#3b2a78" stroke="#16103a" stroke-width="1.3"/><path d="M7 19a3 3 0 0 1 0-6h12.5" fill="none" stroke="#e8d9ff" stroke-width="1.2"/><path d="M12 7l1.1 2.4 2.6.3-1.9 1.8.5 2.6-2.3-1.3-2.3 1.3.5-2.6-1.9-1.8 2.6-.3z" fill="#ffe27a" stroke="#8a5a00" stroke-width=".8"/></svg>';
+      }
       return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="10" y="2.2" width="4" height="2.4" fill="#d9a53b"/><path d="M9.8 4.6h4.4v3.2L18 15a4 4 0 0 1-3.5 6h-5A4 4 0 0 1 6 15l3.8-7.2z" fill="#fff6e0" stroke="#7d4f16" stroke-width="1.3"/><path d="M7.5 15.2a3.2 3.2 0 0 0 2.2 4.6h4.6a3.2 3.2 0 0 0 2.2-4.6L15 13H9z" fill="#f06aa0"/><circle cx="12" cy="16" r="1.8" fill="#fff39e"/></svg>';
     }
 
@@ -3786,6 +4271,8 @@
         if (cost.herb > 0) costParts.push(`薬草${cost.herb}`);
         if (cost.mushroom > 0) costParts.push(`キノコ${cost.mushroom}`);
         if (cost.wood > 0) costParts.push(`木材${cost.wood}`);
+        if (cost.stone > 0) costParts.push(`魔石${cost.stone}`);
+        if (cost.star > 0) costParts.push(`星の雫${cost.star}`);
         const costText = affordable ? costParts.join('・') : `${costParts.join('・')} (素材不足)`;
         const cls = ['menu-chip'];
         if (stock > 0) cls.push('has-stock');
@@ -3883,6 +4370,105 @@
       };
     }
 
+    // ---- 商品棚 ----
+    function getShelfPositions() {
+      return (state.shelfPos || [2, 3]).slice().sort((a, b) => a - b);
+    }
+
+    function getShelfCapacity() {
+      return getShelfPositions().length * SHELF_SLOTS;
+    }
+
+    function getShelfStockTotal() {
+      return PRODUCT_ORDER.reduce((a, pid) => a + getProductStock(pid), 0);
+    }
+
+    // 棚に並ぶ商品（棚の左から順に詰める）
+    function getShelfItems() {
+      const items = [];
+      for (const pid of PRODUCT_ORDER) {
+        for (let i = 0; i < getProductStock(pid); i++) items.push(pid);
+      }
+      return items;
+    }
+
+    function getShelfCenterX(pos) {
+      return SHELF_X0 + pos * SHELF_STEP + SHELF_W / 2;
+    }
+
+    // 次に商品を置く棚の前に立つ位置
+    function getShelfStandX() {
+      const ps = getShelfPositions();
+      const idx = Math.min(ps.length - 1, Math.floor(getShelfStockTotal() / SHELF_SLOTS));
+      return getShelfCenterX(ps[Math.max(0, idx)]);
+    }
+
+    function getShelfAddCost() {
+      const n = (state.shelfPos || []).length;
+      return n >= SHELF_MAX ? null : (SHELF_ADD_COSTS[n] ?? 1000);
+    }
+
+    function addShelf() {
+      if (!state) return;
+      Sound.unlock();
+      const cost = getShelfAddCost();
+      if (cost === null) {
+        showToast('商品棚はこれ以上増やせません（最大6つ）');
+        return;
+      }
+      if ((state.money ?? 0) < cost) {
+        Sound.error();
+        showToast(`所持金が足りません（商品棚の増設に ${cost}G 必要）`, true);
+        return;
+      }
+      const pos = SHELF_ORDER.find((p) => !state.shelfPos.includes(p));
+      state.money -= cost;
+      state.shelfPos.push(pos);
+      Sound.buildDone();
+      Sound.coin();
+      spawnIndoorBurst(getShelfCenterX(pos), SHELF_Y + SHELF_H / 2, 14, ['#ffd966', '#fff3c4', '#7ee8c7'], 2.0, 3.0);
+      addIndoorPopup(getShelfCenterX(pos), SHELF_Y + 0.1, '商品棚を増設！', '#ffe58c');
+      showToast(`商品棚を増設しました！（棚 ${state.shelfPos.length}つ・陳列 ${getShelfCapacity()}個まで）`);
+      bumpResourceUI('money');
+      syncResourceUI();
+      saveGame();
+    }
+
+    function removeShelfAt(pos) {
+      if (!state.shelfPos.includes(pos)) return false;
+      if (state.shelfPos.length <= 1) {
+        Sound.error();
+        showToast('商品棚は最低1つ必要です', true);
+        return true;
+      }
+      if (getShelfStockTotal() > (state.shelfPos.length - 1) * SHELF_SLOTS) {
+        Sound.error();
+        showToast('棚の商品が多くて撤去できません（先に売るか、棚に余裕を作ってください）', true);
+        return true;
+      }
+      const n = state.shelfPos.length;
+      const refund = Math.floor((SHELF_ADD_COSTS[n - 1] ?? 150) / 2);
+      state.shelfPos = state.shelfPos.filter((p) => p !== pos);
+      state.money += refund;
+      Sound.demolish();
+      spawnIndoorBurst(getShelfCenterX(pos), SHELF_Y + SHELF_H / 2, 10, ['#e6c89d', '#ffd966'], 1.8, 3.0);
+      addIndoorPopup(getShelfCenterX(pos), SHELF_Y + 0.2, `+${refund}G`, '#ffdca8');
+      showToast(`商品棚を撤去しました（+${refund}G）`);
+      bumpResourceUI('money');
+      syncResourceUI();
+      saveGame();
+      return true;
+    }
+
+    function getShelfAtIndoor(gx, gy) {
+      if (gy < SHELF_Y - 0.1 || gy > SHELF_Y + SHELF_H + 0.1) return null;
+      for (const p of state.shelfPos || []) {
+        const x0 = SHELF_X0 + p * SHELF_STEP;
+        if (gx >= x0 && gx <= x0 + SHELF_W) return p;
+      }
+      return null;
+    }
+
     function syncInteriorUI() {
       if (!state) return;
       const stats = getInteriorStats();
@@ -3893,7 +4479,20 @@
           : `満足度 +${pct}%`;
       }
       const money = Math.floor(state.money ?? 0);
-      document.querySelectorAll('.furn-btn').forEach((btn) => {
+      const addBtn = document.getElementById('shelfAddBtn');
+      if (addBtn) {
+        const cost = getShelfAddCost();
+        document.getElementById('shelfAddCost').textContent = cost === null ? 'MAX' : `${cost}G`;
+        addBtn.classList.toggle('cant-afford', cost === null || money < cost);
+      }
+      const info = document.getElementById('shelfInfo');
+      if (info) {
+        const tot = getShelfStockTotal();
+        const cap = getShelfCapacity();
+        info.textContent = `商品棚 ${tot}/${cap}個`;
+        info.classList.toggle('full', tot >= cap);
+      }
+      document.querySelectorAll('.furn-btn[data-furn]').forEach((btn) => {
         const fk = btn.dataset.furn;
         btn.classList.toggle('active', currentFurnitureTool === fk);
         if (INTERIOR_FURNITURE[fk]) {
@@ -3999,19 +4598,26 @@
       const def = INVEST_DEFS[id];
       if (!state || !def) return;
       Sound.unlock();
-      if (!state.invest) state.invest = { expand: 0, shelf: 0, broom: 0, dolls: 0 };
+      if (!state.invest) state.invest = Object.fromEntries(INVEST_ORDER.map((id) => [id, 0]));
       const lv = getInvestLevel(id);
-      if (lv >= INVEST_MAX_LEVEL) {
+      if (lv >= getInvestMaxLevel(id)) {
         showToast(`${def.label}はすでに最大レベルです`);
         return;
       }
       const cost = def.costs[lv];
-      if ((state.money ?? 0) < cost) {
+      const needStone = (def.stones && def.stones[lv]) || 0;
+      const needStar = (def.stars && def.stars[lv]) || 0;
+      if ((state.money ?? 0) < cost || (state.resources.stone ?? 0) < needStone || (state.resources.star ?? 0) < needStar) {
         Sound.error();
-        showToast(`${def.label}（Lv.${lv + 1}）には ${cost}G 必要です`, true);
+        const need = [`${cost}G`];
+        if (needStone > 0) need.push(`魔石${needStone}`);
+        if (needStar > 0) need.push(`星の雫${needStar}`);
+        showToast(`${def.label}（Lv.${lv + 1}）には ${need.join('・')} 必要です`, true);
         return;
       }
       state.money -= cost;
+      state.resources.stone = Math.max(0, (state.resources.stone ?? 0) - needStone);
+      state.resources.star = Math.max(0, (state.resources.star ?? 0) - needStar);
       state.invest[id] = lv + 1;
       state.shopBounce = 1;
       Sound.buildDone();
@@ -4033,28 +4639,40 @@
       if (!investListEl || !state) return;
       const money = Math.floor(state.money ?? 0);
       const html = [];
-      for (const id of INVEST_ORDER) {
+      for (const grp of INVEST_GROUPS) {
+      html.push(`<div class="invest-group-title">${grp.title}${grp.note ? `<small>${grp.note}</small>` : ''}</div>`);
+      for (const id of grp.ids) {
         const def = INVEST_DEFS[id];
         const lv = getInvestLevel(id);
-        const maxed = lv >= INVEST_MAX_LEVEL;
+        const maxed = lv >= getInvestMaxLevel(id);
         const cost = maxed ? 0 : def.costs[lv];
-        const afford = !maxed && money >= cost;
-        const pips = Array.from({ length: INVEST_MAX_LEVEL }, (_, i) => `<span class="invest-pip${i < lv ? ' on' : ''}"></span>`).join('');
+        const needStone = maxed ? 0 : ((def.stones && def.stones[lv]) || 0);
+        const needStar = maxed ? 0 : ((def.stars && def.stars[lv]) || 0);
+        const afford = !maxed && money >= cost && (state.resources.stone ?? 0) >= needStone && (state.resources.star ?? 0) >= needStar;
+        const extra = (needStone > 0 ? `＋魔石${needStone}` : '') + (needStar > 0 ? `＋星の雫${needStar}` : '');
+        const pips = Array.from({ length: getInvestMaxLevel(id) }, (_, i) => `<span class="invest-pip${i < lv ? ' on' : ''}"></span>`).join('');
         html.push(
           `<div class="invest-card${maxed ? ' maxed' : ''}" title="${def.hint}">` +
-            `<div class="invest-head"><span class="invest-name">${def.label}</span><span class="invest-lv">Lv.${lv}<small>/${INVEST_MAX_LEVEL}</small></span></div>` +
+            `<div class="invest-head"><span class="invest-name">${def.label}</span><span class="invest-lv">Lv.${lv}<small>/${getInvestMaxLevel(id)}</small></span></div>` +
             `<div class="invest-pips">${pips}</div>` +
             `<div class="invest-now">${getInvestEffectText(id, lv)}</div>` +
             (maxed
               ? `<div class="invest-next">最大レベルです</div><button type="button" class="invest-buy" disabled>MAX</button>`
               : `<div class="invest-next">次：${getInvestEffectText(id, lv + 1)}</div>` +
-                `<button type="button" class="invest-buy${afford ? '' : ' cant-afford'}" data-invest="${id}">Lv.${lv + 1} に強化 <b>${cost}G</b></button>`) +
+                `<button type="button" class="invest-buy${afford ? '' : ' cant-afford'}" data-invest="${id}">Lv.${lv + 1} に強化 <b>${cost}G${extra}</b></button>`) +
           `</div>`
         );
       }
+      }
       investListEl.innerHTML = html.join('');
       if (investTabBadgeEl) {
-        const canBuy = INVEST_ORDER.some((id) => getInvestLevel(id) < INVEST_MAX_LEVEL && money >= INVEST_DEFS[id].costs[getInvestLevel(id)]);
+        const canBuy = INVEST_ORDER.some((id) => {
+          const l = getInvestLevel(id);
+          const d = INVEST_DEFS[id];
+          return l < getInvestMaxLevel(d.id) && money >= d.costs[l]
+            && (state.resources.stone ?? 0) >= ((d.stones && d.stones[l]) || 0)
+            && (state.resources.star ?? 0) >= ((d.stars && d.stars[l]) || 0);
+        });
         investTabBadgeEl.hidden = !canBuy;
         investTabBadgeEl.textContent = canBuy ? '強化可' : '';
       }
@@ -4147,7 +4765,15 @@
 
       const type = pickCustomerType();
       let productId = type.preferred[Math.floor(Math.random() * type.preferred.length)];
+      // 商品棚に並んでいる商品があれば、そこから選んで注文しやすい（棚が空なら従来どおり）
+      const onShelf = type.preferred.filter((id) => getProductStock(id) > 0);
+      if (onShelf.length > 0 && Math.random() < 0.75) productId = onShelf[Math.floor(Math.random() * onShelf.length)];
       let altProducts = null;
+      // 魔石・星の雫が必要な上級品は、在庫も作れる素材もないときは注文されにくくする（作れないお客さんを増やさない）
+      if (PRODUCTS[productId] && PRODUCTS[productId].rare && getProductStock(productId) < 1 && !canCraftProduct(productId)) {
+        const plain = type.preferred.filter((id) => !(PRODUCTS[id] && PRODUCTS[id].rare));
+        if (plain.length > 0) productId = plain[Math.floor(Math.random() * plain.length)];
+      }
       if (type.orderPairs && Math.random() < (type.pairChance ?? 0.7)) {
         altProducts = [...type.orderPairs[Math.floor(Math.random() * type.orderPairs.length)]];
         productId = altProducts.reduce((best, id) => (getProductStock(id) > getProductStock(best) ? id : best), altProducts[0]);
@@ -4331,6 +4957,56 @@
       spawnBurst(SHOP_DOOR.x + 0.5, SHOP_DOOR.y - 0.1, 6, ['#c2a6ff', '#7ee8c7'], 1.1, 1.9, true);
       spawnIndoorBurst(INDOOR_DOOR.x, INDOOR_DOOR.y - 0.3, 6, ['#c2a6ff', '#7ee8c7'], 1.1, 1.9);
       updateStatusLabel(ch);
+    }
+
+    // 運んできた素材を、店内の魔法のチェストまで歩いてしまう
+    function enterIndoorForDeposit(ch) {
+      ch.task = { type: 'deposit', x: SHOP_DOOR.x, y: SHOP_DOOR.y };
+      ch.path = [];
+      ch.state = 'working';
+      ch.actionPhase = 0;
+      ch.indoor = true;
+      ch.indoorPhase = 'toChest';
+      ch.indoorX = INDOOR_DOOR.x;
+      ch.indoorY = INDOOR_DOOR.y - 0.1;
+      ch.indoorPath = [
+        { x: 7.4, y: 5.5 },
+        { x: CHEST_STAND.x, y: CHEST_STAND.y },
+      ];
+      ch.indoorTimer = 0;
+      ch.indoorHandoverDone = false;
+      ch.indoorTargetCustId = null;
+      ch.dir = 'up';
+      ch.bob = 0;
+      state.doorOpenOutdoor = 1.0;
+      state.doorOpenIndoor = 1.0;
+      spawnBurst(SHOP_DOOR.x + 0.5, SHOP_DOOR.y - 0.1, 6, ['#ffd966', '#fff4cc'], 1.1, 1.9, true);
+      spawnIndoorBurst(INDOOR_DOOR.x, INDOOR_DOOR.y - 0.3, 6, ['#ffd966', '#fff4cc'], 1.1, 1.9);
+      updateStatusLabel(ch);
+    }
+
+    // チェストの前で素材をしまう（入りきらない分は拠点の地面に置かれる）
+    function completeDeposit(ch) {
+      if (!ch.carrying) return;
+      const kind = ch.carrying.kind;
+      const carried = ch.carrying.amount;
+      const amount = storeResource(kind, carried, null);
+      state.shopBounce = 1;
+      state.chestOpen = 1;
+      Sound.deposit();
+      bumpResourceUI(kind);
+      syncResourceUI();
+      const labels = { wood: ['木材', '#f5ca92'], mushroom: ['キノコ', '#8ef5d6'], herb: ['魔法の薬草', '#b7f582'], stone: ['魔石', '#9cc9ff'], star: ['星の雫', '#ffe27a'] };
+      const [nm, col] = labels[kind] || ['素材', '#ffffff'];
+      if (amount > 0) addIndoorPopup(CHEST_SPOT.x, CHEST_SPOT.y - 0.75, `+${amount} ${nm}`, col);
+      if (amount < carried) {
+        addIndoorPopup(CHEST_SPOT.x, CHEST_SPOT.y - 1.25, `チェスト満タン！${carried - amount}個は外に置いた`, '#ff9a8a');
+        showToast('魔法のチェストが満タンです。入りきらない分は拠点に置かれました（空きができると運ばれます）', true);
+      }
+      const burstCols = kind === 'wood' ? ['#e8b87d', '#f0b849'] : kind === 'herb' ? ['#a6ea78', '#fff5b8'] : kind === 'stone' ? ['#5aa8ff', '#cfe6ff'] : ['#7ee8c7', '#fff2ba'];
+      spawnIndoorBurst(CHEST_SPOT.x, CHEST_SPOT.y - 0.3, 8, burstCols, 1.3, 2.2);
+      ch.carrying = null;
+      saveGame();
     }
 
     function assignCraftToIndoorChar(ch, job) {
@@ -4926,6 +5602,9 @@
       if (t.type === 'build') return { label: moving ? '建築へ移動中' : '建築中', cls: 'build' };
       if (t.type === 'waterFarm') return { label: moving ? '水やりへ移動中' : '水やり中', cls: 'gather' };
       if (t.type === 'sowFarm') return { label: moving ? '種まきへ移動中' : '種まき中', cls: 'gather' };
+      if (t.type === 'mineOre') return { label: moving ? '鉱脈へ移動中' : '採掘中', cls: 'gather' };
+      if (t.type === 'deposit') return { label: '収納中', cls: 'carry' };
+      if (t.type === 'pickupDrop') return { label: moving ? '荷物回収へ移動中' : '荷物回収中', cls: 'carry' };
       return { label: moving ? '採集へ移動中' : '採集中', cls: 'gather' };
     }
 
@@ -4968,6 +5647,7 @@
           const c = COSTS[tool];
           const ok = state.resources.wood >= (c.wood || 0)
             && state.resources.mushroom >= (c.mushroom || 0)
+            && (state.resources.stone ?? 0) >= (c.stone || 0)
             && (state.money ?? 0) >= (c.money || 0);
           btn.classList.toggle('cant-afford', !ok);
         }
@@ -5083,6 +5763,11 @@
         if (job && job.claimedBy === ch.id) job.claimedBy = null;
         return;
       }
+      if (type === 'pickupDrop') {
+        const dr = (state.groundDrops || []).find((d) => d.id === ch.task.dropId);
+        if (dr && dr.claimedBy === ch.id) dr.claimedBy = null;
+        return;
+      }
       if (type === 'waterFarm') {
         const fx = ch.task.farmX ?? x;
         const fy = ch.task.farmY ?? y;
@@ -5093,7 +5778,7 @@
       }
       if (!inBounds(x, y)) return;
       const cell = state.grid[y][x];
-      if ((type === 'chop' || type === 'wildMushroom') && cell.resource && cell.resource.claimedBy === ch.id) {
+      if ((type === 'chop' || type === 'wildMushroom' || type === 'mineOre') && cell.resource && cell.resource.claimedBy === ch.id) {
         cell.resource.claimedBy = null;
       }
       if ((type === 'build' || type === 'harvestPot' || type === 'harvestFarm' || type === 'sowFarm') && cell.building && cell.building.claimedBy === ch.id) {
@@ -5163,7 +5848,7 @@
           const r = cell.resource;
           if (r && r.marked && !r.young && (!r.claimedBy || r.claimedBy === ch.id)) {
             gatherTasks.push({
-              type: r.kind === 'tree' ? 'chop' : 'wildMushroom',
+              type: r.kind === 'tree' ? 'chop' : r.kind === 'ore' ? 'mineOre' : 'wildMushroom',
               x,
               y,
               dist: Math.abs(x - sx) + Math.abs(y - sy),
@@ -5173,11 +5858,23 @@
         }
       }
 
+      for (const d of state.groundDrops || []) {
+        if ((!d.claimedBy || d.claimedBy === ch.id) && getChestRoom(d.kind) >= 1) {
+          potTasks.push({ type: 'pickupDrop', x: d.x, y: d.y, dropId: d.id, dist: Math.abs(d.x - sx) + Math.abs(d.y - sy) });
+        }
+      }
+
       const sortByDist = (arr) => arr.sort((a, b) => a.dist - b.dist);
       sortByDist(buildTasks);
       sortByDist(potTasks);
       sortByDist(waterTasks);
       sortByDist(gatherTasks);
+      // 倉庫が満タンの素材は採取・収穫に向かわない（制作・建築で消費して空きを作る）
+      for (const arr of [potTasks, gatherTasks]) {
+        for (let i = arr.length - 1; i >= 0; i--) {
+          if (!taskHasStorageRoom(arr[i])) arr.splice(i, 1);
+        }
+      }
 
       const craftTasks = [];
       const nextCraft = findNextCraftJob(ch.id);
@@ -5271,7 +5968,7 @@
           return true;
         }
 
-        const stands = getStandTilesFor(cand.x, cand.y);
+        const stands = cand.type === 'pickupDrop' ? [{ x: cand.x, y: cand.y }] : getStandTilesFor(cand.x, cand.y);
         if (stands.length === 0) continue;
         const path = findPath(sx, sy, stands);
         if (path === null) continue;
@@ -5290,6 +5987,9 @@
           }
         } else if (cand.type === 'build' || cand.type === 'harvestPot' || cand.type === 'harvestFarm' || cand.type === 'sowFarm') {
           cell.building.claimedBy = ch.id;
+        } else if (cand.type === 'pickupDrop') {
+          const dr = (state.groundDrops || []).find((d) => d.id === cand.dropId);
+          if (dr) dr.claimedBy = ch.id;
         } else if (cell.resource) {
           cell.resource.claimedBy = ch.id;
         }
@@ -5328,7 +6028,7 @@
         ch.statusText = '待機中';
       } else if (ch.state === 'moveToDropoff') {
         const ck = ch.carrying?.kind;
-        ch.statusText = ck === 'wood' ? '木材を運搬中' : ck === 'herb' ? '薬草を運搬中' : 'キノコを運搬中';
+        ch.statusText = ck === 'wood' ? '木材を運搬中' : ck === 'herb' ? '薬草を運搬中' : ck === 'stone' ? '魔石を運搬中' : 'キノコを運搬中';
       } else if (ch.task) {
         const cell = state.grid[ch.task.y][ch.task.x];
         if (ch.task.type === 'standby') {
@@ -5354,6 +6054,10 @@
             ch.statusText = '調合釜へ移動中';
           } else if (ch.indoorPhase === 'exit') {
             ch.statusText = '森へ戻り中';
+          } else if (ch.indoorPhase === 'toShelf') {
+            ch.statusText = `${nm}を棚へ運び中`;
+          } else if (ch.indoorPhase === 'stocking') {
+            ch.statusText = `${nm}を棚に陳列中`;
           } else {
             ch.statusText = `${nm}を調合中！`;
           }
@@ -5361,6 +6065,12 @@
           ch.statusText = ch.state === 'working' ? '木を伐採中' : '木へ移動中';
         } else if (ch.task.type === 'wildMushroom') {
           ch.statusText = ch.state === 'working' ? 'キノコを採取中' : 'キノコへ移動中';
+        } else if (ch.task.type === 'deposit') {
+          ch.statusText = ch.indoorPhase === 'toChest' ? 'チェストへ移動中' : ch.indoorPhase === 'exit' ? '森へ戻り中' : 'チェストにしまい中';
+        } else if (ch.task.type === 'pickupDrop') {
+          ch.statusText = ch.state === 'working' ? '荷物を拾い中' : '拠点の荷物を拾いに移動中';
+        } else if (ch.task.type === 'mineOre') {
+          ch.statusText = ch.state === 'working' ? '鉱脈を採掘中！' : '光る鉱脈へ移動中';
         } else if (ch.task.type === 'harvestPot') {
           ch.statusText = ch.state === 'working' ? 'ポットを収穫中' : 'ポットへ移動中';
         } else if (ch.task.type === 'sowFarm') {
@@ -5509,6 +6219,11 @@
         if (cell.resource) {
           const desired = isDrag ? dragMarkTarget : !cell.resource.marked;
           if (!isDrag) dragMarkTarget = desired;
+          if (!isDrag && desired) {
+            const fk = cell.resource.kind === 'tree' ? 'wood' : cell.resource.kind === 'ore' ? 'stone' : 'mushroom';
+            if (getChestRoom(fk) < 1 && getGroundDropTotal() >= GROUND_DROP_LIMIT) showToast(`チェストが満タンで拠点も荷物でいっぱいです。制作・建築で${STORAGE_LABELS[fk]}を使うか、チェストを拡張してください`, true);
+            else if (getChestRoom(fk) < 1) showToast(`${STORAGE_LABELS[fk]}はチェストが満タンです。採取分は拠点に置かれ、空きができると運ばれます`);
+          }
           if (cell.resource.marked === desired) return;
 
           cell.resource.marked = desired;
@@ -5687,13 +6402,14 @@
       const needWood = cost.wood || 0;
       const needMush = cost.mushroom || 0;
       const needMoney = cost.money || 0;
-      if (state.resources.wood < needWood || state.resources.mushroom < needMush || (state.money ?? 0) < needMoney) {
+      const needStone = cost.stone || 0;
+      if (state.resources.wood < needWood || state.resources.mushroom < needMush || (state.resources.stone ?? 0) < needStone || (state.money ?? 0) < needMoney) {
         if (!isDrag) {
           Sound.error();
           if (needMoney > 0 && (state.money ?? 0) < needMoney) {
             showToast(`所持金が足りません（${needMoney}G 必要）`, true);
           } else {
-            showToast(`素材が足りません（木材${needWood}・キノコ${needMush}）`, true);
+            showToast(`素材が足りません（木材${needWood}・キノコ${needMush}${needStone > 0 ? `・魔石${needStone}` : ''}）`, true);
           }
         }
         return;
@@ -5701,6 +6417,8 @@
 
       state.resources.wood -= needWood;
       state.resources.mushroom -= needMush;
+      state.resources.stone = Math.max(0, (state.resources.stone ?? 0) - needStone);
+      if (needStone > 0) bumpResourceUI('stone');
       state.money -= needMoney;
       if (needMoney > 0) bumpResourceUI('money');
       if (currentTool === 'sapling') {
@@ -5942,6 +6660,34 @@
               phase: Math.random() * Math.PI * 2,
             };
             spawnBurst(x + 0.5, y + 0.5, 6, wantTree ? ['#6ac47e', '#b8f0b0'] : ['#7ee8c7', '#d8fff2'], 0.9, 2.2, true);
+            saveGame();
+            break;
+          }
+        }
+      }
+
+      // 光る鉱脈はときどき自然出現する（上限あり・店前の広場や建物のそばには出ない）
+      if (state.chestOpen > 0) state.chestOpen = Math.max(0, state.chestOpen - dt * 1.4);
+      oreTimer += dt;
+      if (oreTimer >= ORE_RESPAWN_INTERVAL) {
+        oreTimer = 0;
+        let oreCount = 0;
+        for (let yy = 0; yy < ROWS; yy++) for (let xx = 0; xx < COLS; xx++) {
+          const rr = state.grid[yy][xx].resource;
+          if (rr && rr.kind === 'ore') oreCount++;
+        }
+        if (oreCount < ORE_MAX_COUNT && (oreCount < 2 || Math.random() < 0.6)) {
+          for (let tries = 0; tries < 60; tries++) {
+            const x = Math.floor(Math.random() * COLS);
+            const y = Math.floor(Math.random() * ROWS);
+            if (isShopTile(x, y)) continue;
+            if (x >= 8 && x <= 16 && y >= 5 && y <= 13) continue;
+            const cell = state.grid[y][x];
+            if (cell.resource || cell.building) continue;
+            if (state.characters.some((c) => !c.indoor && Math.floor(c.x) === x && Math.floor(c.y) === y)) continue;
+            cell.resource = makeOreResource(x, y);
+            spawnBurst(x + 0.5, y + 0.5, 10, ['#5aa8ff', '#cfe6ff', '#ffffff'], 1.1, 2.4, true);
+            addPopup(x + 0.5, y - 0.1, '光る鉱脈が現れた！', '#9cc9ff');
             saveGame();
             break;
           }
@@ -6566,7 +7312,7 @@
             updateStatusLabel(ch);
           } else {
             updateStatusLabel(ch);
-            const arriveCat = { chop: 'chop', wildMushroom: 'mushroom', harvestPot: 'pot', harvestFarm: 'farm', build: 'buildStart' }[ch.task.type];
+            const arriveCat = { chop: 'chop', wildMushroom: 'mushroom', harvestPot: 'pot', harvestFarm: 'farm', build: 'buildStart', mineOre: 'mine' }[ch.task.type];
             if (arriveCat && Math.random() < 0.65) sayLine(ch, arriveCat);
           }
         }
@@ -6622,6 +7368,40 @@
             spawnBurst(r.x + 0.5, r.y + 0.4, 10, ['#7ee8c7', '#c2a6ff', '#ffffff'], 1.5, 2.6, true);
             startDropoff(ch, 'mushroom', MUSH_PER_WILD);
             reimuGatherLuck(ch, 'mushroom');
+          }
+        } else if (ch.task.type === 'pickupDrop') {
+          ch.task.t = (ch.task.t || 0) + dt;
+          if (ch.task.t >= 0.5) {
+            const dr = (state.groundDrops || []).find((d) => d.id === ch.task.dropId);
+            if (!dr || getChestRoom(dr.kind) < 1) {
+              if (dr) dr.claimedBy = null;
+              ch.task = null;
+              ch.state = 'idle';
+              assignNextTask(ch);
+            } else {
+              const take = Math.min(dr.amount, getChestRoom(dr.kind));
+              dr.amount -= take;
+              dr.claimedBy = null;
+              if (dr.amount <= 0) state.groundDrops = state.groundDrops.filter((d) => d !== dr);
+              Sound.harvest();
+              startDropoff(ch, dr.kind, take);
+            }
+          }
+        } else if (ch.task.type === 'mineOre') {
+          const r = cell.resource;
+          r.workProgress += (dt * getCharMult(ch, 'gather')) / ORE_MINE_TIME;
+          if (ch.actionPhase >= 0.55) {
+            ch.actionPhase = 0;
+            r.shake = 1;
+            Sound.chop();
+            spawnBurst(r.x + 0.5, r.y + 0.4, 5, ['#7fb8ff', '#cfe6ff', '#8c8f99'], 1.5, 2.4, true);
+          }
+          if (r.workProgress >= 1) {
+            cell.resource = null;
+            Sound.harvest();
+            spawnBurst(r.x + 0.5, r.y + 0.4, 14, ['#5aa8ff', '#cfe6ff', '#ffffff'], 1.8, 3.0, true);
+            const amt = ORE_YIELD_MIN + Math.floor(Math.random() * (ORE_YIELD_MAX - ORE_YIELD_MIN + 1));
+            startDropoff(ch, 'stone', amt);
           }
         } else if (ch.task.type === 'harvestPot') {
           const b = cell.building;
@@ -6710,6 +7490,7 @@
             }
             if (ch.task.progress >= 1) {
               Sound.water();
+              rollStarDrop(ch);
               ch.carryingWater = true;
               ch.task.phase = 'toFarm';
               ch.task.x = ch.task.farmX;
@@ -6919,6 +7700,45 @@
               updateStatusLabel(ch);
             }
           }
+        } else if (ch.task.type === 'deposit') {
+          if (!ch.indoor) enterIndoorForDeposit(ch);
+          if (ch.indoorPhase === 'toChest') {
+            const done = moveClerkIndoorPath(ch, dt, 3.15);
+            if (done) {
+              ch.indoorPhase = 'depositing';
+              ch.indoorTimer = 0;
+              ch.dir = 'up';
+              ch.bob = 0;
+              state.chestOpen = 1;
+              updateStatusLabel(ch);
+            }
+          } else if (ch.indoorPhase === 'depositing') {
+            ch.indoorTimer += dt;
+            ch.dir = 'up';
+            ch.bob = Math.abs(Math.sin(worldTime * 9)) * 0.03;
+            state.chestOpen = 1;
+            if (ch.indoorTimer >= 0.6) {
+              completeDeposit(ch);
+              startClerkExitPath(ch);
+            }
+          } else if (ch.indoorPhase === 'exit') {
+            const done = moveClerkIndoorPath(ch, dt, 3.0);
+            if (done) {
+              state.doorOpenIndoor = 1.0;
+              state.doorOpenOutdoor = 1.0;
+              ch.indoor = false;
+              ch.indoorPhase = null;
+              ch.indoorPath = [];
+              ch.indoorTimer = 0;
+              ch.x = SHOP_DOOR.x + 0.5;
+              ch.y = SHOP_DOOR.y + 0.25;
+              ch.task = null;
+              ch.path = [];
+              ch.state = 'idle';
+              assignNextTask(ch);
+              updateStatusLabel(ch);
+            }
+          }
         } else if (ch.task.type === 'craft') {
           if (!ch.indoor) {
             const job = (state.craftQueue || []).find((q) => q.id === ch.task.jobId);
@@ -6956,28 +7776,62 @@
               if (job.progress >= 1) {
                 const prod = PRODUCTS[job.productId];
                 state.craftQueue.splice(idx, 1);
-                state.inventory[job.productId] = getProductStock(job.productId) + 1;
                 Sound.buildDone();
                 spawnIndoorBurst(10.2, 2.55, 16, ['#ffd966', '#7ee8c7', '#ff9fc8', '#fff8d4'], 2.2, 3.2);
                 addIndoorPopup(9.95, 2.05, `${prod.shortLabel}が完成！`, '#ffe58c');
                 addPopup(SHOP_DOOR.x + 0.5, SHOP_DOOR.y - 0.85, `${prod.shortLabel}完成！`, '#8ef5d6');
-                showToast(`${prod.label}が完成しました！（在庫 ${state.inventory[job.productId]}個）`);
+                // 完成した商品は、キャラが商品棚まで運んで並べる
+                ch.stocking = { productId: job.productId };
+                const wingX = getClerkLayout(ch).wingX;
+                ch.indoorPhase = 'toShelf';
+                ch.indoorTimer = 0;
+                ch.indoorPath = (ch.indoorY ?? 1.98) > 2.25
+                  ? [{ x: wingX, y: 3.35 }, { x: wingX, y: 1.98 }, { x: getShelfStandX(), y: 1.98 }]
+                  : [{ x: getShelfStandX(), y: 1.98 }];
+                updateStatusLabel(ch);
                 syncResourceUI();
                 saveGame();
-
-                // そのまま店内の次のクラフト or 待っているお客さんの接客へスムーズに接続！
-                const nextCust = hasOtherShopKeeper(ch) ? null : findNextIndoorCustomer(ch.id);
-                const nextJob = findNextCraftJob(ch.id);
-                if ((ch.priority === 'craft' || ch.priority === 'shop') && nextJob) {
-                  assignCraftToIndoorChar(ch, nextJob);
-                } else if (nextCust) {
-                  nextCust.claimedBy = ch.id;
-                  moveIndoorToCounter(ch, nextCust.id);
-                } else if (nextJob) {
-                  assignCraftToIndoorChar(ch, nextJob);
-                } else {
-                  finishIndoorWork(ch);
-                }
+              }
+            }
+          } else if (ch.indoorPhase === 'toShelf') {
+            const done = moveClerkIndoorPath(ch, dt, 3.15);
+            if (done) {
+              ch.indoorPhase = 'stocking';
+              ch.indoorTimer = 0;
+              ch.dir = 'up';
+              ch.bob = 0;
+              updateStatusLabel(ch);
+            }
+          } else if (ch.indoorPhase === 'stocking') {
+            ch.indoorTimer += dt;
+            ch.dir = 'up';
+            ch.bob = Math.abs(Math.sin(worldTime * 9)) * 0.03;
+            if (ch.indoorTimer >= 0.55) {
+              const pid = ch.stocking ? ch.stocking.productId : null;
+              ch.stocking = null;
+              if (pid) {
+                const prod = PRODUCTS[pid];
+                state.inventory[pid] = getProductStock(pid) + 1;
+                const sx = getShelfStandX();
+                Sound.deposit();
+                spawnIndoorBurst(sx, SHELF_Y + SHELF_H * 0.6, 8, ['#ffd966', '#fff8d4'], 1.2, 2.0);
+                addIndoorPopup(sx, SHELF_Y + 0.15, `${prod.shortLabel}を棚に陳列！`, '#ffe58c');
+                showToast(`${prod.label}を商品棚に並べました！（在庫 ${state.inventory[pid]}個）`);
+                syncResourceUI();
+                saveGame();
+              }
+              // そのまま店内の次のクラフト or 待っているお客さんの接客へスムーズに接続！
+              const nextCust = hasOtherShopKeeper(ch) ? null : findNextIndoorCustomer(ch.id);
+              const nextJob = findNextCraftJob(ch.id);
+              if ((ch.priority === 'craft' || ch.priority === 'shop') && nextJob) {
+                assignCraftToIndoorChar(ch, nextJob);
+              } else if (nextCust) {
+                nextCust.claimedBy = ch.id;
+                moveIndoorToCounter(ch, nextCust.id);
+              } else if (nextJob) {
+                assignCraftToIndoorChar(ch, nextJob);
+              } else {
+                finishIndoorWork(ch);
               }
             }
           } else if (ch.indoorPhase === 'exit') {
@@ -7007,30 +7861,12 @@
         const arrived = moveAlongPath(ch, dt);
         if (arrived) {
           if (ch.carrying) {
-            const { kind, amount } = ch.carrying;
-            state.resources[kind] = (state.resources[kind] ?? 0) + amount;
-            state.shopBounce = 1;
-            Sound.deposit();
-            bumpResourceUI(kind);
-            syncResourceUI();
-            if (kind === 'wood') {
-              addPopup(ch.x, ch.y - 0.55, `+${amount} 木材`, '#f5ca92');
-            } else if (kind === 'herb') {
-              addPopup(ch.x, ch.y - 0.55, `+${amount} 魔法の薬草`, '#b7f582');
-            } else {
-              addPopup(ch.x, ch.y - 0.55, `+${amount} キノコ`, '#8ef5d6');
-            }
-            const burstCols = kind === 'wood'
-              ? ['#e8b87d', '#f0b849']
-              : kind === 'herb'
-                ? ['#a6ea78', '#fff5b8']
-                : ['#7ee8c7', '#fff2ba'];
-            spawnBurst(SHOP_DOOR.x + 0.5, SHOP_DOOR.y - 0.1, 8, burstCols, 1.4, 2.4, true);
-            ch.carrying = null;
-            saveGame();
+            // 店の入口に着いたら、店内の魔法のチェストまで歩いて行ってしまう
+            enterIndoorForDeposit(ch);
+          } else {
+            ch.state = 'idle';
+            assignNextTask(ch);
           }
-          ch.state = 'idle';
-          assignNextTask(ch);
         }
       }
 
@@ -7060,6 +7896,14 @@
     }
 
     function isTaskStillValid(task) {
+      if (task && task.type === 'deposit') return true;
+      if (task && task.type === 'pickupDrop') {
+        const dr = (state.groundDrops || []).find((d) => d.id === task.dropId);
+        return !!dr && getChestRoom(dr.kind) >= 1;
+      }
+      if (task && (task.type === 'chop' || task.type === 'wildMushroom' || task.type === 'harvestPot' || task.type === 'harvestFarm' || task.type === 'mineOre')) {
+        if (!taskHasStorageRoom(task)) return false;
+      }
       if (task.type === 'standby') {
         const owner = state.characters.find((c) => c.task === task);
         return !!owner && wantsToStayInShop(owner);
@@ -7074,7 +7918,7 @@
       }
       if (task.type === 'craft') {
         const clerk = state.characters.find((ch) => ch.task === task);
-        if (clerk && clerk.indoor && clerk.indoorPhase === 'exit') {
+        if (clerk && clerk.indoor && (clerk.indoorPhase === 'exit' || clerk.indoorPhase === 'toShelf' || clerk.indoorPhase === 'stocking')) {
           return true;
         }
         return !!(state.craftQueue && state.craftQueue.some((q) => q.id === task.jobId));
@@ -7094,6 +7938,7 @@
       const cell = state.grid[task.y][task.x];
       if (task.type === 'chop') return !!(cell.resource && cell.resource.kind === 'tree' && !cell.resource.young && cell.resource.marked);
       if (task.type === 'wildMushroom') return !!(cell.resource && cell.resource.kind === 'mushroom' && cell.resource.marked);
+      if (task.type === 'mineOre') return !!(cell.resource && cell.resource.kind === 'ore' && cell.resource.marked);
       if (task.type === 'build') return !!(cell.building && !cell.building.built);
       if (task.type === 'harvestPot') return !!(cell.building && cell.building.built && cell.building.kind === 'pot' && cell.building.ready && cell.building.harvestMarked);
       if (task.type === 'sowFarm') return !!(cell.building && cell.building.built && cell.building.kind === 'farm' && !cell.building.crop && cell.building.sowSeed);
@@ -7409,6 +8254,9 @@
 
       // 4. Yソートされたオブジェクト一覧を構築して奥から描画
       const drawList = [];
+      for (const gd of state.groundDrops || []) {
+        drawList.push({ sortY: gd.y + 0.7, draw: () => drawGroundDrop(gd, s) });
+      }
 
       // 霧雨魔法店（3×2）
       drawList.push({ sortY: SHOP_MAX_Y + 0.92, draw: () => drawMagicShop(s) });
@@ -7606,7 +8454,7 @@
         ctx.drawImage(indoorBgCanvas, 0, 0);
 
         // 店舗拡張前の床は暗く覆って、まだ使えない範囲をわかるようにする
-        if (getInvestLevel('expand') < INVEST_MAX_LEVEL) {
+        if (false) {
           ctx.fillStyle = 'rgba(8, 6, 14, 0.5)';
           ctx.strokeStyle = 'rgba(255, 224, 150, 0.22)';
           ctx.lineWidth = 1;
@@ -7678,10 +8526,18 @@
         ctx.restore();
 
         // 3. 固定の本棚（左奥）・薬瓶の商品棚（右奥）
-        drawIndoorBackShelf(0.65 * s, 0.35 * s, 2.75 * s, 1.85 * s, s, 'books');
-        drawIndoorBackShelf(8.6 * s, 0.35 * s, 2.75 * s, 1.85 * s, s, 'potions');
+        {
+          const shelfItems = getShelfItems();
+          const ps = getShelfPositions();
+          ps.forEach((p, k) => {
+            const items = shelfItems.slice(k * SHELF_SLOTS, (k + 1) * SHELF_SLOTS);
+            const over = k === ps.length - 1 ? Math.max(0, shelfItems.length - ps.length * SHELF_SLOTS) : 0;
+            drawIndoorProductShelf((SHELF_X0 + p * SHELF_STEP) * s, SHELF_Y * s, SHELF_W * s, SHELF_H * s, s, items, over);
+          });
+        }
 
         // 4. 調合釜（右奥の横：自動調合釜アップグレードで豪華に！）
+        drawIndoorChest(CHEST_SPOT.x * s, CHEST_SPOT.y * s, s, getInvestLevel('chest'), state.chestOpen || 0);
         drawIndoorCauldron(10.2 * s, 2.9 * s, s, !!(state.upgrades && state.upgrades.cauldron));
 
         // 5. 家具配置モード時のホバープレビュー
@@ -7910,6 +8766,48 @@
       }
     }
 
+    // 商品棚：2段×2列に、実際の在庫の商品アイコンを並べる（空きは薄い枠）
+    function drawIndoorProductShelf(x, y, w, h, s, items, over) {
+      ctx.save();
+      ctx.fillStyle = '#5c3720';
+      ctx.strokeStyle = '#29160b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#331d10';
+      ctx.fillRect(x + 5, y + 6, w - 10, h - 12);
+      const tiers = 2;
+      for (let t = 0; t < tiers; t++) {
+        const boardY = y + 6 + ((t + 1) / tiers) * (h - 12);
+        for (let c = 0; c < 2; c++) {
+          const idx = t * 2 + c;
+          const cx = x + w * (0.3 + c * 0.4);
+          const cy = boardY - s * 0.3;
+          const pid = items[idx];
+          if (pid) {
+            drawProductIcon(pid, cx, cy, s * 0.24);
+          } else {
+            ctx.strokeStyle = 'rgba(255, 224, 150, 0.16)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            ctx.strokeRect(cx - s * 0.2, cy - s * 0.2, s * 0.4, s * 0.4);
+            ctx.setLineDash([]);
+          }
+        }
+        ctx.fillStyle = '#754829';
+        ctx.fillRect(x + 4, boardY - 2, w - 8, 5);
+      }
+      if (over > 0) {
+        ctx.fillStyle = '#ff9a8a';
+        ctx.font = `800 ${Math.max(10, Math.floor(s * 0.28))}px sans-serif`;
+        ctx.textAlign = 'right';
+        ctx.fillText(`+${over}`, x + w - 6, y + h - 6);
+      }
+      ctx.restore();
+    }
+
     function drawIndoorBackShelf(x, y, w, h, s, kind) {
       ctx.save();
       ctx.fillStyle = '#5c3720';
@@ -8003,6 +8901,125 @@
       ctx.fillStyle = '#f2e8cf';
       ctx.fillRect(x + w * 0.12, y - s * 0.04, s * 0.48, s * 0.2);
       ctx.strokeRect(x + w * 0.12, y - s * 0.04, s * 0.48, s * 0.2);
+      ctx.restore();
+    }
+
+    // 店内の「魔法のチェスト」：拡張レベルで 木箱→鉄装飾→金装飾→宝石付き→魔法陣付き と豪華になる
+    function drawIndoorChest(cx, cy, s, lv, open) {
+      const w = s * 0.98;
+      const h = s * 0.5;
+      const bodyCol = ['#a8703a', '#9a6a3c', '#a8703a', '#8e5f9b', '#5b4aa8'][lv] || '#a8703a';
+      const band = ['#5a3416', '#aab3c0', '#ffd24a', '#ffd24a', '#ffe58a'][lv] || '#5a3416';
+      const bandEdge = ['#2e1a08', '#5d6674', '#8a5c00', '#8a5c00', '#9a6a00'][lv] || '#2e1a08';
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (lv >= 4) {
+        // 足元の魔法陣
+        const pulse = 0.65 + 0.35 * Math.sin(worldTime * 2.4);
+        ctx.strokeStyle = `rgba(190, 150, 255, ${0.8 * pulse})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(0, h * 0.62, w * 0.78, h * 0.42, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = -Math.PI / 2 + (i * 4 * Math.PI) / 5 + worldTime * 0.4;
+          const px = Math.cos(a) * w * 0.68;
+          const py = h * 0.62 + Math.sin(a) * h * 0.36;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+      // 影
+      ctx.fillStyle = 'rgba(0,0,0,0.32)';
+      ctx.beginPath();
+      ctx.ellipse(0, h * 0.58, w * 0.52, h * 0.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // 本体
+      ctx.fillStyle = bodyCol;
+      ctx.strokeStyle = bandEdge;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(-w / 2, -h * 0.12, w, h * 0.7, 3);
+      ctx.fill();
+      ctx.stroke();
+      // 縦の帯
+      ctx.fillStyle = band;
+      for (const bx of [-w * 0.36, w * 0.28]) {
+        ctx.fillRect(bx, -h * 0.12, w * 0.08, h * 0.7);
+        ctx.strokeRect(bx, -h * 0.12, w * 0.08, h * 0.7);
+      }
+      // 中身の光（開いているとき）
+      if (open > 0) {
+        ctx.fillStyle = `rgba(255, 233, 150, ${0.75 * open})`;
+        ctx.fillRect(-w * 0.42, -h * 0.18, w * 0.84, h * 0.14);
+      }
+      // ふた（開くと持ち上がる）
+      const lift = open * h * 0.5;
+      ctx.fillStyle = bodyCol;
+      ctx.beginPath();
+      ctx.moveTo(-w / 2, -h * 0.12 - lift);
+      ctx.quadraticCurveTo(0, -h * 0.78 - lift, w / 2, -h * 0.12 - lift);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = band;
+      for (const bx of [-w * 0.36, w * 0.28]) {
+        ctx.fillRect(bx, -h * 0.5 - lift, w * 0.08, h * 0.38);
+      }
+      // 錠前
+      ctx.fillStyle = lv >= 1 ? '#ffd966' : '#d9b36a';
+      ctx.strokeStyle = '#6b4300';
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(-w * 0.07, -h * 0.2 - lift * 0.4, w * 0.14, h * 0.26);
+      ctx.strokeRect(-w * 0.07, -h * 0.2 - lift * 0.4, w * 0.14, h * 0.26);
+      if (lv >= 3) {
+        // 宝石
+        ctx.fillStyle = lv >= 4 ? '#c8a6ff' : '#6ab6ff';
+        ctx.strokeStyle = '#1d2f6a';
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.04);
+        ctx.lineTo(w * 0.07, h * 0.14);
+        ctx.lineTo(0, h * 0.28);
+        ctx.lineTo(-w * 0.07, h * 0.14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      if (lv >= 4 && Math.sin(worldTime * 3) > 0.4) {
+        drawStar(w * 0.38, -h * 0.5, 4, s * 0.1, s * 0.035, 'rgba(255,255,255,0.95)');
+      }
+      ctx.restore();
+    }
+
+    // 拠点の地面に置かれた荷物（チェストが満タンのとき）
+    function drawGroundDrop(d, s) {
+      const cols = { wood: ['#b07a44', '#5a3416'], mushroom: ['#62e0c4', '#1f5e53'], herb: ['#8fdc66', '#2d5c1e'], stone: ['#5aa8ff', '#1d4a8a'], star: ['#ffd84a', '#8a5c00'] }[d.kind] || ['#ccc', '#444'];
+      const cx = (d.x + 0.5) * s;
+      const cy = (d.y + 0.62) * s;
+      const bob = Math.sin(worldTime * 3 + d.id) * s * 0.02;
+      ctx.save();
+      ctx.translate(cx, cy + bob);
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.beginPath();
+      ctx.ellipse(0, s * 0.12, s * 0.3, s * 0.09, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = cols[0];
+      ctx.strokeStyle = cols[1];
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(0, -s * 0.06, s * 0.27, s * 0.22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = `800 ${Math.max(10, Math.floor(s * 0.3))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+      ctx.lineWidth = 3;
+      ctx.strokeText(String(d.amount), 0, -s * 0.06);
+      ctx.fillText(String(d.amount), 0, -s * 0.06);
       ctx.restore();
     }
 
@@ -8485,6 +9502,7 @@
         }
         const canAfford = state.resources.wood >= (cost.wood || 0)
           && state.resources.mushroom >= (cost.mushroom || 0)
+          && (state.resources.stone ?? 0) >= (cost.stone || 0)
           && (state.money ?? 0) >= (cost.money || 0);
         const canPlace = !isShopTile(x, y) && !(x === SHOP_DOOR.x && y === SHOP_DOOR.y) && !cell.resource && !cell.building;
         const ok = canAfford && canPlace;
@@ -8965,6 +9983,48 @@
         ctx.closePath();
         ctx.fill();
         drawStar(0, r * 0.26, 4, r * 0.22, r * 0.085, '#fff7a8');
+      } else if (productId === 'grandelixir') {
+        // 大賢者のエリクサー（金の栓＋黄金に輝くフラスコ＋大きな星）
+        ctx.fillStyle = '#ffd84a';
+        ctx.strokeStyle = '#7d5200';
+        ctx.lineWidth = 1.1;
+        ctx.fillRect(-r * 0.2, -r * 0.86, r * 0.4, r * 0.2);
+        ctx.strokeRect(-r * 0.2, -r * 0.86, r * 0.4, r * 0.2);
+        ctx.fillStyle = '#fff9e0';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.18, -r * 0.66);
+        ctx.lineTo(r * 0.18, -r * 0.66);
+        ctx.lineTo(r * 0.62, r * 0.28);
+        ctx.quadraticCurveTo(r * 0.62, r * 0.66, r * 0.24, r * 0.66);
+        ctx.lineTo(-r * 0.24, r * 0.66);
+        ctx.quadraticCurveTo(-r * 0.62, r * 0.66, -r * 0.62, r * 0.28);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffd84a';
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.3, -r * 0.05);
+        ctx.lineTo(r * 0.3, -r * 0.05);
+        ctx.lineTo(r * 0.5, r * 0.28);
+        ctx.quadraticCurveTo(r * 0.5, r * 0.56, r * 0.2, r * 0.56);
+        ctx.lineTo(-r * 0.2, r * 0.56);
+        ctx.quadraticCurveTo(-r * 0.5, r * 0.56, -r * 0.5, r * 0.28);
+        ctx.closePath();
+        ctx.fill();
+        drawStar(0, r * 0.26, 5, r * 0.26, r * 0.1, '#ffffff');
+      } else if (productId === 'grimoire') {
+        // 星屑の魔導書（紫の表紙＋金の星）
+        ctx.fillStyle = '#3b2a78';
+        ctx.strokeStyle = '#16103a';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.roundRect(-r * 0.62, -r * 0.7, r * 1.24, r * 1.4, r * 0.1);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#e8d9ff';
+        ctx.fillRect(-r * 0.62, r * 0.5, r * 1.24, r * 0.14);
+        drawStar(0, -r * 0.1, 5, r * 0.32, r * 0.13, '#ffe27a');
       } else {
         // ミニ八卦炉の燃料炭（燃える黒炭＋温かいオレンジ光）
         ctx.fillStyle = '#332e2c';
@@ -9628,6 +10688,77 @@
             }
           }
         }
+      } else if (r.kind === 'ore') {
+        // 光る鉱脈：灰色の岩に青い魔石の結晶が埋まっている
+        const pulse = 0.7 + 0.3 * Math.sin(worldTime * 2.6 + r.phase);
+        ctx.fillStyle = 'rgba(8, 18, 12, 0.42)';
+        ctx.beginPath();
+        ctx.ellipse(0, -s * 0.02, s * 0.42, s * 0.15, 0, 0, Math.PI * 2);
+        ctx.fill();
+        const oh = ctx.createRadialGradient(0, -s * 0.3, s * 0.04, 0, -s * 0.3, s * 0.7);
+        oh.addColorStop(0, `rgba(110, 180, 255, ${0.36 * pulse})`);
+        oh.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = oh;
+        ctx.beginPath();
+        ctx.arc(0, -s * 0.3, s * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+        const sc = r.scale;
+        // 岩
+        ctx.fillStyle = '#6d7079';
+        ctx.strokeStyle = '#2c2e35';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.4 * sc, 0);
+        ctx.lineTo(-s * 0.34 * sc, -s * 0.3 * sc);
+        ctx.lineTo(-s * 0.1 * sc, -s * 0.46 * sc);
+        ctx.lineTo(s * 0.2 * sc, -s * 0.4 * sc);
+        ctx.lineTo(s * 0.4 * sc, -s * 0.12 * sc);
+        ctx.lineTo(s * 0.36 * sc, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#868a95';
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.3 * sc, -s * 0.3 * sc);
+        ctx.lineTo(-s * 0.1 * sc, -s * 0.44 * sc);
+        ctx.lineTo(s * 0.04 * sc, -s * 0.3 * sc);
+        ctx.lineTo(-s * 0.16 * sc, -s * 0.2 * sc);
+        ctx.closePath();
+        ctx.fill();
+        // 青い結晶（3本）
+        const crystals = [
+          { x: -s * 0.12, h: 0.5, w: 0.1 },
+          { x: s * 0.06, h: 0.64, w: 0.12 },
+          { x: s * 0.22, h: 0.4, w: 0.09 },
+        ];
+        for (const cr of crystals) {
+          const top = -s * cr.h * sc;
+          const base = -s * 0.2 * sc;
+          const hw = s * cr.w * sc;
+          ctx.fillStyle = `rgba(${90 + Math.floor(40 * pulse)}, ${170 + Math.floor(40 * pulse)}, 255, 1)`;
+          ctx.strokeStyle = '#1d4a8a';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(cr.x, top);
+          ctx.lineTo(cr.x + hw, base - s * 0.1);
+          ctx.lineTo(cr.x + hw * 0.6, base + s * 0.06);
+          ctx.lineTo(cr.x - hw * 0.6, base + s * 0.06);
+          ctx.lineTo(cr.x - hw, base - s * 0.1);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cr.x, top + s * 0.03);
+          ctx.lineTo(cr.x - hw * 0.35, base - s * 0.08);
+          ctx.stroke();
+        }
+        // きらめき
+        const tw = Math.sin(worldTime * 4 + r.phase * 3);
+        if (tw > 0.55) {
+          drawStar(s * 0.1, -s * 0.62 * sc, 4, s * 0.09 * tw, s * 0.03, 'rgba(255,255,255,0.95)');
+        }
       } else {
         // 光るキノコ
         ctx.fillStyle = 'rgba(8, 18, 12, 0.36)';
@@ -10244,6 +11375,21 @@
           ctx.beginPath();
           ctx.ellipse(-s * 0.16, 0, s * 0.055, s * 0.08, 0, 0, Math.PI * 2);
           ctx.fill();
+        } else if (ch.carrying.kind === 'stone') {
+          ctx.fillStyle = '#5aa8ff';
+          ctx.strokeStyle = '#1d4a8a';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 0.14);
+          ctx.lineTo(s * 0.11, -s * 0.02);
+          ctx.lineTo(s * 0.06, s * 0.1);
+          ctx.lineTo(-s * 0.06, s * 0.1);
+          ctx.lineTo(-s * 0.11, -s * 0.02);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#e6f2ff';
+          ctx.fillRect(-s * 0.02, -s * 0.08, s * 0.03, s * 0.06);
         } else if (ch.carrying.kind === 'herb') {
           ctx.strokeStyle = '#2d5c1e';
           ctx.lineWidth = 1.3;
@@ -11744,13 +12890,23 @@
           return;
         }
       }
+      if (currentFurnitureTool === 'remove') {
+        const sp = getShelfAtIndoor(gx, gy);
+        if (sp !== null && removeShelfAt(sp)) return;
+      }
+      if (Math.abs(gx - CHEST_SPOT.x) <= 0.62 && gy >= CHEST_SPOT.y - 0.8 && gy <= CHEST_SPOT.y + 0.35) {
+        openChestWindow();
+        return;
+      }
       const tile = getIndoorTileFromEvent(e);
       if (tile) {
         handleIndoorTileClick(tile.x, tile.y);
       }
     });
 
-    document.querySelectorAll('.furn-btn').forEach((btn) => {
+    document.getElementById('shelfAddBtn').addEventListener('click', addShelf);
+
+    document.querySelectorAll('.furn-btn[data-furn]').forEach((btn) => {
       btn.addEventListener('click', () => {
         Sound.unlock();
         const fk = btn.dataset.furn;
@@ -11758,7 +12914,7 @@
         Sound.select();
         syncInteriorUI();
         if (currentFurnitureTool === 'remove') {
-          showToast('撤去したい店内家具をクリックしてください');
+          showToast('撤去したい商品棚（または家具）をクリックしてください');
         } else if (currentFurnitureTool && INTERIOR_FURNITURE[currentFurnitureTool]) {
           showToast(`店内の床（絨毯以外）をクリックして「${INTERIOR_FURNITURE[currentFurnitureTool].label}」を配置`);
         }
@@ -11849,6 +13005,98 @@
       if (Sound.enabled) Sound.select();
     });
 
+    // ---- 魔法のチェスト管理ウィンドウ ----
+    let selectedChestKind = null;
+    let selectedChestN = 0; // 選んだスロットに入っている個数（1枠まとめて売却用）
+    const CHEST_KIND_COLORS = { wood: '#e8b87d', mushroom: '#8ef5d6', herb: '#a6ea78', stone: '#8cc2ff', star: '#ffe27a' };
+
+    function chestKindIcon(kind) {
+      const icons = {
+        wood: '<rect x="3" y="9" width="18" height="7" rx="2" fill="#9c6b3f" stroke="#472810" stroke-width="1.4"/><ellipse cx="5.5" cy="12.5" rx="1.6" ry="3" fill="#d9b282"/>',
+        mushroom: '<path d="M4 13a8 7 0 0 1 16 0z" fill="#62e0c4" stroke="#1f5e53" stroke-width="1.4"/><rect x="10" y="13" width="4" height="6" fill="#efe5cf" stroke="#6b5b3a" stroke-width="1"/>',
+        herb: '<path d="M12 21V9" stroke="#5e9c3e" stroke-width="2" stroke-linecap="round"/><path d="M12 14C7.5 14 5 11 5 7c4 0 7 2.5 7 7z" fill="#9ee86f" stroke="#2d5c1e" stroke-width="1.3"/><path d="M12 12c4.5 0 7-3 7-7-4 0-7 2.5-7 7z" fill="#78d45b" stroke="#2d5c1e" stroke-width="1.3"/>',
+        stone: '<path d="M12 2.5l5.2 5.6-1.6 10.6L12 21.5 8.4 18.7 6.8 8.1z" fill="#5aa8ff" stroke="#1d4a8a" stroke-width="1.4" stroke-linejoin="round"/>',
+        star: '<path d="M12 2.5l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 16.7 6.2 20.1l1.5-6.5-5-4.4 6.6-.6z" fill="#ffd84a" stroke="#a06a00" stroke-width="1.4" stroke-linejoin="round"/>',
+      };
+      return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">${icons[kind] || ''}</svg>`;
+    }
+
+    function renderChestWindow() {
+      if (!state) return;
+      const lv = getInvestLevel('chest');
+      const total = getChestSlotCount();
+      const used = getChestSlotsUsed();
+      const gd = getGroundDropTotal();
+      document.getElementById('chestSummary').innerHTML = `チェスト Lv.${lv}（${['木箱', '鉄の装飾', '金の装飾', '宝石付き', '魔法陣付き'][lv]}）　使用 <b>${used}/${total}</b> スロット` + (gd > 0 ? `　拠点に置いた荷物：<b>${gd}</b>個` : '');
+      const layout = getChestLayout();
+      const html = layout.map((sl, i) => {
+        const over = i >= total;
+        if (!sl) return `<div class="chest-slot"><span class="chest-slot-empty">空き</span></div>`;
+        const sel = selectedChestKind === sl.kind && selectedChestN === sl.n ? ' selected' : '';
+        return `<button type="button" class="chest-slot filled${sel}${over ? ' over' : ''}" data-chest-kind="${sl.kind}" data-chest-n="${sl.n}" title="${STORAGE_LABELS[sl.kind]}${over ? '（枠をあふれています）' : ''}">${chestKindIcon(sl.kind)}<span class="chest-slot-name">${STORAGE_LABELS[sl.kind]}${over ? '（あふれ）' : ''}</span><span class="chest-slot-count" style="color:${CHEST_KIND_COLORS[sl.kind]}">${sl.n}<small>/${CHEST_SLOT_CAP}</small></span></button>`;
+      }).join('');
+      document.getElementById('chestGrid').innerHTML = html;
+      const act = document.getElementById('chestActions');
+      if (selectedChestKind && (state.resources[selectedChestKind] ?? 0) > 0) {
+        const k = selectedChestKind;
+        const stackN = Math.min(selectedChestN || 1, Math.floor(state.resources[k]));
+        act.innerHTML = `<span>${STORAGE_LABELS[k]}を：</span>` +
+          `<button type="button" data-chest-act="sell1">1個売却 +${CHEST_SELL_PRICE[k]}G</button>` +
+          `<button type="button" data-chest-act="sellStack">1枠まとめて売却（${stackN}個） +${CHEST_SELL_PRICE[k] * stackN}G</button>`;
+      } else {
+        selectedChestKind = null;
+        act.innerHTML = '<span>素材の枠をクリックすると、売却して空きを作れます。</span>';
+      }
+      const up = document.getElementById('chestUpgrade');
+      if (lv >= CHEST_MAX_LEVEL) {
+        up.innerHTML = '<span>チェストは最大まで拡張済みです（12スロット）。</span>';
+      } else {
+        const cost = INVEST_DEFS.chest.costs[lv];
+        const ok = (state.money ?? 0) >= cost;
+        up.innerHTML = `<button type="button" data-chest-act="upgrade"${ok ? '' : ' disabled'}>枠を拡張 +${CHEST_SLOT_STEP}スロット（${total}→${total + CHEST_SLOT_STEP}）<b> ${cost}G</b></button><span>${ok ? '' : 'ゴールドが足りません'}</span>`;
+      }
+    }
+
+    function openChestWindow() {
+      if (!chestModalEl || !state) return;
+      Sound.unlock();
+      Sound.select();
+      selectedChestKind = null;
+      state.chestOpen = 1;
+      chestModalEl.classList.add('open');
+      renderChestWindow();
+    }
+
+    function closeChestWindow() {
+      if (chestModalEl) chestModalEl.classList.remove('open');
+    }
+
+    if (chestBtnEl) chestBtnEl.addEventListener('click', openChestWindow);
+    document.getElementById('closeChestBtn').addEventListener('click', closeChestWindow);
+    chestModalEl.addEventListener('click', (e) => {
+      if (e.target === chestModalEl) { closeChestWindow(); return; }
+      const slot = e.target.closest('[data-chest-kind]');
+      if (slot) {
+        selectedChestKind = slot.dataset.chestKind;
+        selectedChestN = Number(slot.dataset.chestN) || 1;
+        Sound.select();
+        renderChestWindow();
+        return;
+      }
+      const btn = e.target.closest('[data-chest-act]');
+      if (!btn || !selectedChestKind && btn.dataset.chestAct !== 'upgrade') return;
+      const k = selectedChestKind;
+      const act = btn.dataset.chestAct;
+      if (act === 'upgrade') { buyInvest('chest'); renderChestWindow(); return; }
+      const have = Math.floor(state.resources[k] ?? 0);
+      if (act === 'sell1') discardFromChest(k, 1, true);
+      else if (act === 'sellStack') discardFromChest(k, Math.min(selectedChestN || 1, have), true);
+      Sound.coin();
+      if (act === 'sellStack') selectedChestN = Math.min(CHEST_SLOT_CAP, Math.max(0, have - Math.min(selectedChestN || 1, have)));
+      else selectedChestN = Math.max(0, selectedChestN - 1);
+      renderChestWindow();
+    });
+
     const helpModal = document.getElementById('helpModal');
     document.getElementById('helpBtn').addEventListener('click', () => {
       helpModal.classList.add('open');
@@ -11921,6 +13169,7 @@
         setPanel(uiState.panel === 'invest' ? 'build' : 'invest');
       } else if (e.key === 'Escape') {
         closeCharMenus();
+        closeChestWindow();
         helpModal.classList.remove('open');
         closeResetModal();
         closeSeedPicker();
