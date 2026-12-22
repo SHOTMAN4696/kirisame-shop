@@ -1783,7 +1783,7 @@
             <li>・「採取・指示」はドラッグで範囲選択もできます。範囲内の木・キノコ・育ったポットをまとめて予約します。</li>
             <li>・「魔法の苗木（キノコ1）」で木を植えて増やせます。時間で育ち、井戸の近くなら2倍速です。育ったら「採取・指示」で伐採します。</li>
             <li>・「キノコ栽培ポット」は12秒でキノコが育ちます。育つと吹き出しが出るので、「採取・指示」でクリックすると収穫に向かいます（自動では回収しません）。「解体」で撤去すると素材の半分が戻ります。</li>
-            <li>・「魔法の畑（木材2）」は「採取・指示」でクリックして「光るキノコの種」や「魔法の薬草の種」を植えられます（何も植えていない畑だけをドラッグで囲むと、まとめて種まき）。乾いて水滴マークが出ると「森の小さな井戸（木材4）」から自動で水を汲んで水やりします（成長2倍）。実ったら吹き出しが出るので、クリックか範囲選択で収穫を指示します</li>
+            <li>・「魔法の畑（木材2）」の育て方：①空の畑をクリック（何も植えていない畑だけをドラッグで囲めばまとめて）して「光るキノコの種」か「魔法の薬草の種」を選ぶと、種まきの予約になります（種袋アイコン）。②手の空いたキャラが畑まで歩いて行って種をまきます。③まいた直後は「水やり待ち（水滴アイコン）」で、水やりが終わるまで成長ゲージは0%のままです。「森の小さな井戸（木材4）」があれば、キャラが水を汲んで水やりに行きます（井戸がないと「井戸が必要です」と出ます）。④水やりが終わると土が湿って成長スタート。実ったら吹き出しが出るので、「採取・指示」でクリック（ドラッグでまとめて）すると収穫に向かいます。予約中の畑をもう一度クリックすると取り消せます。</li>
           </ul>
         </div>
         <div>
@@ -1870,6 +1870,8 @@
     const FARM_DRAW_WATER_TIME = 0.85; // 井戸で水を汲む時間
     const FARM_WATERING_TIME = 1.0; // 畑に水をやる時間
     const FARM_HARVEST_TIME = 1.4; // 畑を収穫する時間
+    const FARM_SOW_TIME = 1.2; // 畑に種をまく時間
+    const FARM_WET_SPEED = 1.5; // 水やり後の成長スピード（水やりが終わるまで成長ゲージは0%のまま止まる）
     const FARM_SEEDS = {
       mushroom: {
         id: 'mushroom',
@@ -2471,6 +2473,7 @@
         date: '12/22',
         title: '序盤バランス・栽培の手応え',
         items: [
+          { tag: 'NEW', text: '畑の育て方を変更：種まき予約→キャラが種まき→水やり→成長→収穫。水やりまで育ちません' },
           { tag: 'FIX', text: '店内で休憩中に新しい指示を出すと、ワープせず店内を歩いて出口から向かうように' },
           { tag: 'NEW', text: '何も植えていない畑だけをドラッグ選択すると、まとめて種まきできます' },
           { tag: 'FIX', text: '畑の作物も自動収穫をやめました。実ったらクリックか範囲選択で収穫を指示' },
@@ -3030,6 +3033,7 @@
                 harvestMarked: !!b.harvestMarked,
                 harvestProgress: Number((b.harvestProgress || 0).toFixed(4)),
                 crop: b.crop || null,
+                sowSeed: b.sowSeed || null,
                 watered: !!b.watered,
                 needsWater: !!b.needsWater,
                 waterProgress: Number((b.waterProgress || 0).toFixed(4)),
@@ -3162,6 +3166,8 @@
             harvestMarked: !!b.harvestMarked,
             harvestProgress: Number.isFinite(b.harvestProgress) ? Math.max(0, Math.min(0.99, b.harvestProgress)) : 0,
             crop: (b.crop && FARM_SEEDS[b.crop]) ? b.crop : null,
+            sowSeed: (!b.crop && b.sowSeed && FARM_SEEDS[b.sowSeed]) ? b.sowSeed : null,
+            sowProgress: 0,
             watered: !!b.watered,
             needsWater: !!b.needsWater,
             waterProgress: Number.isFinite(b.waterProgress) ? Math.max(0, Math.min(0.99, b.waterProgress)) : 0,
@@ -4919,6 +4925,7 @@
       if (t.type === 'craft') return { label: moving ? '調合へ移動中' : '調合中', cls: 'craft' };
       if (t.type === 'build') return { label: moving ? '建築へ移動中' : '建築中', cls: 'build' };
       if (t.type === 'waterFarm') return { label: moving ? '水やりへ移動中' : '水やり中', cls: 'gather' };
+      if (t.type === 'sowFarm') return { label: moving ? '種まきへ移動中' : '種まき中', cls: 'gather' };
       return { label: moving ? '採集へ移動中' : '採集中', cls: 'gather' };
     }
 
@@ -5035,6 +5042,16 @@
     // =========================================================================
     // タスク割当AI（優先度＋アリスの得意分野を反映）
     // =========================================================================
+    function hasAnyBuiltWell() {
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const b = state.grid[y][x].building;
+          if (b && b.built && b.kind === 'well') return true;
+        }
+      }
+      return false;
+    }
+
     function findNearestBuiltWell(sx, sy) {
       let best = null;
       let bestDist = Infinity;
@@ -5079,7 +5096,7 @@
       if ((type === 'chop' || type === 'wildMushroom') && cell.resource && cell.resource.claimedBy === ch.id) {
         cell.resource.claimedBy = null;
       }
-      if ((type === 'build' || type === 'harvestPot' || type === 'harvestFarm') && cell.building && cell.building.claimedBy === ch.id) {
+      if ((type === 'build' || type === 'harvestPot' || type === 'harvestFarm' || type === 'sowFarm') && cell.building && cell.building.claimedBy === ch.id) {
         cell.building.claimedBy = null;
       }
     }
@@ -5108,6 +5125,14 @@
           } else if (b && b.built && b.kind === 'pot' && b.ready && b.harvestMarked && (!b.claimedBy || b.claimedBy === ch.id)) {
             potTasks.push({
               type: 'harvestPot',
+              x,
+              y,
+              dist: Math.abs(x - sx) + Math.abs(y - sy),
+            });
+          } else if (b && b.built && b.kind === 'farm' && !b.crop && b.sowSeed && (!b.claimedBy || b.claimedBy === ch.id)) {
+            // 種まき予約された畑：手の空いたキャラが歩いて行ってまく
+            waterTasks.push({
+              type: 'sowFarm',
               x,
               y,
               dist: Math.abs(x - sx) + Math.abs(y - sy),
@@ -5263,7 +5288,7 @@
           if (path.length === 0) {
             cand.phase = 'drawWater';
           }
-        } else if (cand.type === 'build' || cand.type === 'harvestPot' || cand.type === 'harvestFarm') {
+        } else if (cand.type === 'build' || cand.type === 'harvestPot' || cand.type === 'harvestFarm' || cand.type === 'sowFarm') {
           cell.building.claimedBy = ch.id;
         } else if (cell.resource) {
           cell.resource.claimedBy = ch.id;
@@ -5338,6 +5363,8 @@
           ch.statusText = ch.state === 'working' ? 'キノコを採取中' : 'キノコへ移動中';
         } else if (ch.task.type === 'harvestPot') {
           ch.statusText = ch.state === 'working' ? 'ポットを収穫中' : 'ポットへ移動中';
+        } else if (ch.task.type === 'sowFarm') {
+          ch.statusText = ch.state === 'working' ? '種まき中' : '畑へ種まきに移動中';
         } else if (ch.task.type === 'harvestFarm') {
           ch.statusText = ch.state === 'working' ? '畑を収穫中！' : '畑へ収穫移動中';
         } else if (ch.task.type === 'waterFarm') {
@@ -5393,26 +5420,21 @@
       Sound.select();
     }
 
-    // 1枚の畑に種をまく。結果: 'ok' | 'busy'（すでに植わっている）| 'nowood' | 'invalid'
+    // 1枚の畑に種まきを「予約」する（実際にまくのはキャラが畑まで歩いて行ってから）。
+    // 結果: 'ok' | 'busy'（すでに植わっている・予約済み）| 'nowood' | 'invalid'
     function plantSeedAt(x, y, seedId, quiet) {
       if (!inBounds(x, y)) return 'invalid';
       const b = state.grid[y][x].building;
       if (!b || !b.built || b.kind !== 'farm') return 'invalid';
-      if (b.crop) return 'busy';
+      if (b.crop || b.sowSeed) return 'busy';
       const seed = FARM_SEEDS[seedId];
       if (state.resources.wood < seed.costWood) return 'nowood';
       state.resources.wood -= seed.costWood;
-      b.crop = seedId;
-      b.growTimer = 0;
-      b.ready = false;
+      b.sowSeed = seedId;
+      b.sowProgress = 0;
       b.harvestMarked = false;
-      b.watered = false;
-      b.needsWater = false;
-      b.waterProgress = 0;
-      b.harvestProgress = 0;
-      b.popScale = 0.86;
-      spawnBurst(x + 0.5, y + 0.45, quiet ? 5 : 10, seedId === 'herb' ? ['#a6ea78', '#e6ffc7', '#ffd966'] : ['#7ee8c7', '#e6fff7', '#ffd966'], 1.4, 2.4, true);
-      if (!quiet) addPopup(x + 0.5, y + 0.15, `${seed.shortLabel}の種をまいた！`, seedId === 'herb' ? '#c8ff9e' : '#9effdf');
+      b.popScale = 0.92;
+      if (!quiet) addPopup(x + 0.5, y + 0.15, `${seed.shortLabel}の種まき予約`, seedId === 'herb' ? '#c8ff9e' : '#9effdf');
       return 'ok';
     }
 
@@ -5437,15 +5459,15 @@
         }
         Sound.place();
         showToast(short > 0
-          ? `${planted}枚に「${seed.shortLabel}」の種をまきました（木材不足で残り${short}枚は空のまま）`
-          : `${planted}枚の畑に「${seed.shortLabel}」の種をまきました！`);
+          ? `${planted}枚に「${seed.shortLabel}」の種まきを予約しました（木材不足で残り${short}枚は空のまま）`
+          : `${planted}枚の畑に「${seed.shortLabel}」の種まきを予約しました！手の空いた人が順にまきに行きます`);
         syncResourceUI();
         saveGame();
         return;
       }
       const r = plantSeedAt(x, y, seedId, false);
       if (r === 'busy') {
-        showToast('すでに種が植えられています');
+        showToast('すでに種が植えられている（または予約済み）です');
         return;
       }
       if (r === 'nowood') {
@@ -5455,7 +5477,7 @@
       }
       if (r !== 'ok') return;
       Sound.place();
-      showToast(`「${seed.label}」を植えました！少し待つと水やりサインが出ます`);
+      showToast(`「${seed.label}」の種まきを予約しました。手の空いた人がまきに行き、そのあと水やりが必要です`);
       syncResourceUI();
       saveGame();
     }
@@ -5543,21 +5565,40 @@
           }
         } else if (!isDrag && cell.building && cell.building.built && cell.building.kind === 'farm') {
           const b = cell.building;
-          if (!b.crop) {
+          if (!b.crop && b.sowSeed) {
+            // 種まき予約中の畑をもう一度クリック：予約を取り消す（木材は戻る）
+            const seed = FARM_SEEDS[b.sowSeed];
+            state.resources.wood += seed.costWood;
+            if (b.claimedBy) {
+              const sch = state.characters.find((c) => c.id === b.claimedBy);
+              if (sch && sch.task && sch.task.type === 'sowFarm' && sch.task.x === tx && sch.task.y === ty) {
+                sch.task = null;
+                sch.path = [];
+                sch.state = 'idle';
+                sch.statusText = '待機中';
+              }
+              b.claimedBy = null;
+            }
+            b.sowSeed = null;
+            b.sowProgress = 0;
+            Sound.cancel();
+            showToast('種まきの予約を取り消しました');
+            syncResourceUI();
+            saveGame();
+          } else if (!b.crop) {
             openSeedPicker(tx, ty);
           } else if (b.ready) {
             showToast('実りました（クリックで収穫を指示）');
           } else if (b.needsWater && !b.watered) {
             const hasWell = !!findNearestBuiltWell(tx, ty);
-            showToast(hasWell ? '水やり待ちです！井戸から水を汲みに行きます' : '「森の小さな井戸」を建てると自動で水やりします！', !hasWell);
+            showToast(hasWell ? '水やり待ちです！水やりが終わるまで育ちません。井戸から水を汲みに行きます' : '井戸が必要です！「森の小さな井戸」を建てると水やりに行きます（水やりまで育ちません）', !hasWell);
           } else {
             const seed = FARM_SEEDS[b.crop];
-            const spd = b.watered ? 2.0 : 1.0;
-            const rem = Math.max(0, Math.ceil((seed.growTime - b.growTimer) / spd));
-            showToast(`${seed.shortLabel}を育成中${b.watered ? '（水やり済・2倍速！）' : ''}… あと ${rem}秒`);
+            const rem = Math.max(0, Math.ceil((seed.growTime - b.growTimer) / FARM_WET_SPEED));
+            showToast(`${seed.shortLabel}を育成中… あと ${rem}秒`);
           }
         } else if (!isDrag && cell.building && cell.building.built && cell.building.kind === 'well') {
-          showToast('畑が乾くとここから自動で水を汲みに行きます');
+          showToast('種をまいた畑の水やりに、ここから水を汲みに行きます');
         }
         return;
       }
@@ -5592,7 +5633,7 @@
         const refundWood = b.built ? Math.floor((cost.wood || 0) / 2) : (cost.wood || 0);
         const refundMush = b.built ? Math.floor((cost.mushroom || 0) / 2) : (cost.mushroom || 0);
         const refundMoney = b.built ? Math.floor((cost.money || 0) / 2) : (cost.money || 0);
-        state.resources.wood += refundWood;
+        state.resources.wood += refundWood + ((b.kind === 'farm' && b.sowSeed && !b.crop) ? FARM_SEEDS[b.sowSeed].costWood : 0);
         state.resources.mushroom += refundMush;
         state.money += refundMoney;
         cell.building = null;
@@ -5699,6 +5740,8 @@
         watered: false,
         needsWater: false,
         waterProgress: 0,
+        sowSeed: null, // 種まき予約中の種（キャラが畑まで行ってまくまで crop は null）
+        sowProgress: 0,
         popScale: 0.7,
         phase: Math.random() * Math.PI * 2,
       };
@@ -5852,12 +5895,9 @@
             } else if (b.built && b.kind === 'farm' && b.crop && !b.ready) {
               const seed = FARM_SEEDS[b.crop];
               if (seed) {
-                const spd = b.watered ? 2.0 : 1.0;
-                b.growTimer += dt * spd;
-                if (!b.watered && !b.needsWater && b.growTimer >= FARM_DRY_DELAY) {
-                  b.needsWater = true;
-                  saveGame();
-                }
+                // 水やりが終わるまで成長ゲージは0%のまま止まる
+                if (b.watered) b.growTimer += dt * FARM_WET_SPEED;
+                else b.needsWater = true;
                 if (b.growTimer >= seed.growTime) {
                   b.growTimer = seed.growTime;
                   b.ready = true;
@@ -6630,6 +6670,37 @@
               startDropoff(ch, seed.yieldKind, seed.yieldAmount);
             }
           }
+        } else if (ch.task.type === 'sowFarm') {
+          const b = cell.building;
+          b.sowProgress = (b.sowProgress || 0) + (dt * getCharMult(ch, 'work')) / FARM_SOW_TIME;
+          if (ch.actionPhase >= 0.3) {
+            ch.actionPhase = 0;
+            spawnBurst(b.x + 0.5, b.y + 0.4, 3, ['#8a5a32', '#c49a6c', '#ffe9a8'], 0.8, 1.8, false);
+          }
+          if (b.sowProgress >= 1) {
+            const seedId = b.sowSeed;
+            const seed = FARM_SEEDS[seedId];
+            b.sowProgress = 0;
+            b.sowSeed = null;
+            b.crop = seedId;
+            b.growTimer = 0;
+            b.ready = false;
+            b.harvestMarked = false;
+            b.watered = false;
+            b.needsWater = true; // 種まき完了 → 水やり待ち（水やりが終わるまで成長しない）
+            b.waterProgress = 0;
+            b.harvestProgress = 0;
+            b.claimedBy = null;
+            b.popScale = 0.86;
+            Sound.place();
+            spawnBurst(b.x + 0.5, b.y + 0.45, 10, seedId === 'herb' ? ['#a6ea78', '#e6ffc7', '#ffd966'] : ['#7ee8c7', '#e6fff7', '#ffd966'], 1.4, 2.4, true);
+            addPopup(b.x + 0.5, b.y + 0.1, `${seed.shortLabel}の種まき完了！水やり待ち`, '#d8f0ff');
+            ch.task = null;
+            ch.path = [];
+            ch.state = 'idle';
+            assignNextTask(ch);
+            saveGame();
+          }
         } else if (ch.task.type === 'waterFarm') {
           if (ch.task.phase === 'drawWater') {
             ch.task.progress = (ch.task.progress || 0) + dt / FARM_DRAW_WATER_TIME;
@@ -6673,7 +6744,7 @@
                 ch.carryingWater = false;
                 Sound.water();
                 spawnBurst(farm.x + 0.5, farm.y + 0.35, 14, ['#66ccff', '#e0f8ff', '#a6ea78', '#ffd966'], 1.9, 2.6, true);
-                addPopup(farm.x + 0.5, farm.y + 0.08, '水やり完了！成長2倍', '#8ce0ff');
+                addPopup(farm.x + 0.5, farm.y + 0.08, '水やり完了！成長スタート', '#8ce0ff');
                 ch.task = null;
                 ch.state = 'idle';
                 assignNextTask(ch);
@@ -7025,6 +7096,7 @@
       if (task.type === 'wildMushroom') return !!(cell.resource && cell.resource.kind === 'mushroom' && cell.resource.marked);
       if (task.type === 'build') return !!(cell.building && !cell.building.built);
       if (task.type === 'harvestPot') return !!(cell.building && cell.building.built && cell.building.kind === 'pot' && cell.building.ready && cell.building.harvestMarked);
+      if (task.type === 'sowFarm') return !!(cell.building && cell.building.built && cell.building.kind === 'farm' && !cell.building.crop && cell.building.sowSeed);
       if (task.type === 'harvestFarm') return !!(cell.building && cell.building.built && cell.building.kind === 'farm' && cell.building.crop && cell.building.ready && cell.building.harvestMarked);
       return false;
     }
@@ -8331,7 +8403,7 @@
             if (isShopTile(x, y)) continue;
             const c = state.grid[y][x];
             if ((c.resource && !c.resource.young) || isHarvestableBuilding(c.building)) { anyTarget = true; break; }
-            if (c.building && c.building.built && c.building.kind === 'farm' && !c.building.crop) anyEmptyFarm = true;
+            if (c.building && c.building.built && c.building.kind === 'farm' && !c.building.crop && !c.building.sowSeed) anyEmptyFarm = true;
           }
         }
         dragSel.emptyFarmMode = !anyTarget && anyEmptyFarm;
@@ -8349,7 +8421,7 @@
           if (isShopTile(x, y)) continue;
           const c = state.grid[y][x];
           const hit = (c.resource && !c.resource.young) || isHarvestableBuilding(c.building)
-            || (c.building && c.building.built && c.building.kind === 'farm' && !c.building.crop && dragSel.emptyFarmMode);
+            || (c.building && c.building.built && c.building.kind === 'farm' && !c.building.crop && !c.building.sowSeed && dragSel.emptyFarmMode);
           if (hit) {
             n++;
             ctx.strokeStyle = '#fff3c4';
@@ -11259,7 +11331,34 @@
                 drawMiniBar(cx, y * s + s * 0.9, s * 0.68, b.growTimer / POT_GROW_TIME, '#6ad1b5');
               }
             } else if (b.built && b.kind === 'farm') {
-              if (!b.crop) {
+              if (!b.crop && b.sowSeed) {
+                // 種まき予約中：種袋アイコン＋点線の枠（キャラが来てまくのを待っている）
+                const pulse = 0.65 + 0.35 * Math.sin(worldTime * 5 + b.phase);
+                ctx.save();
+                ctx.strokeStyle = b.sowSeed === 'herb' ? `rgba(166, 234, 120, ${pulse})` : `rgba(126, 232, 199, ${pulse})`;
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 3]);
+                ctx.strokeRect(x * s + 3, y * s + 3, s - 6, s - 6);
+                ctx.setLineDash([]);
+                const bagR = Math.max(6, s * 0.2);
+                const bagX = cx;
+                const bagY = y * s + s * 0.42;
+                ctx.fillStyle = '#c9a26b';
+                ctx.strokeStyle = '#5b3d1c';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.ellipse(bagX, bagY + bagR * 0.15, bagR, bagR * 1.05, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#7a5a30';
+                ctx.fillRect(bagX - bagR * 0.45, bagY - bagR * 0.95, bagR * 0.9, bagR * 0.3);
+                ctx.fillStyle = b.sowSeed === 'herb' ? '#6fd04c' : '#3fcfa8';
+                ctx.beginPath();
+                ctx.arc(bagX, bagY + bagR * 0.2, bagR * 0.38, 0, Math.PI * 2);
+                ctx.fill();
+                if (b.sowProgress > 0) drawMiniBar(cx, y * s - 2, s * 0.72, b.sowProgress, '#d9b36a');
+                ctx.restore();
+              } else if (!b.crop) {
                 // 種まき待ちの小さな案内ドット
                 const pulse = 0.55 + 0.45 * Math.sin(worldTime * 4 + b.phase);
                 ctx.fillStyle = `rgba(215, 245, 190, ${pulse})`;
@@ -11327,6 +11426,34 @@
                 drawMiniBar(cx, y * s + s * 0.92, s * 0.72, b.growTimer / seed.growTime, barCol);
                 if (b.waterProgress > 0) {
                   drawMiniBar(cx, y * s - 3, s * 0.72, b.waterProgress, '#68d4ff');
+                } else if (b.needsWater && !b.watered && !hasAnyBuiltWell()) {
+                  // 井戸がまだない：「井戸が必要です」の吹き出し
+                  const bob = Math.sin(worldTime * 3 + b.phase) * 1.5;
+                  const label = '井戸が必要です';
+                  ctx.save();
+                  ctx.font = '700 10.5px sans-serif';
+                  const tw = ctx.measureText(label).width + 14;
+                  const bx = cx - tw / 2;
+                  const by = y * s - 22 + bob;
+                  ctx.fillStyle = 'rgba(255, 251, 230, 0.97)';
+                  ctx.strokeStyle = '#2f6f9a';
+                  ctx.lineWidth = 1.5;
+                  ctx.beginPath();
+                  ctx.roundRect(bx, by, tw, 17, 6);
+                  ctx.fill();
+                  ctx.stroke();
+                  ctx.beginPath();
+                  ctx.moveTo(cx - 4, by + 17);
+                  ctx.lineTo(cx, by + 22);
+                  ctx.lineTo(cx + 4, by + 17);
+                  ctx.closePath();
+                  ctx.fill();
+                  ctx.stroke();
+                  ctx.fillStyle = '#1f4f73';
+                  ctx.textAlign = 'center';
+                  ctx.textBaseline = 'middle';
+                  ctx.fillText(label, cx, by + 9);
+                  ctx.restore();
                 } else if (b.needsWater && !b.watered) {
                   // 乾いた畑の頭上にポンポン跳ねる「水滴マーク」
                   const bob = Math.sin(worldTime * 6 + b.phase) * 3.0;
@@ -11490,7 +11617,7 @@
         for (let y = y0; y <= y1; y++) {
           for (let x = x0; x <= x1; x++) {
             const fb = state.grid[y][x].building;
-            if (fb && fb.built && fb.kind === 'farm' && !fb.crop) emptyFarms.push({ x, y });
+            if (fb && fb.built && fb.kind === 'farm' && !fb.crop && !fb.sowSeed) emptyFarms.push({ x, y });
           }
         }
         if (emptyFarms.length > 0) {
