@@ -1415,6 +1415,37 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
 .settings-note { margin: 0; font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
 .settings-panel { max-width: 420px; }
 
+/* ===== ランク未解放のロック表示（暗いマスク＋🔒バッジ） ===== */
+.is-locked { position: relative; cursor: not-allowed; }
+.is-locked::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 10, 8, 0.92);
+  border-radius: inherit;
+  z-index: 5;
+}
+.is-locked::after {
+  content: attr(data-lock-label);
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2px 4px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffe9a8;
+  text-shadow: 0 1px 2px #000;
+  white-space: pre-line;
+  pointer-events: none;
+}
+.res-item.is-locked::after { font-size: 10px; white-space: nowrap; }
+.invest-card.is-locked::after { font-size: 13px; }
+
 /* ===== 建築／制作タブ ===== */
 .panel-tabs {
   display: flex;
@@ -1660,7 +1691,7 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
             <circle cx="12" cy="6.5" r="1.4" fill="#fff5b8"/>
           </svg>
           <span>薬草</span>
-          <span class="res-val" id="herbCount">2</span>
+          <span class="res-val" id="herbCount">0</span>
         </div>
 
         <div class="res-item stone" id="resStoneBox" title="魔石：森の「光る鉱脈」から採掘">
@@ -1870,7 +1901,7 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
             </svg>
             森の小さな井戸
           </span>
-          <span class="tool-cost">木材 4・魔石 1（水やり用）</span>
+          <span class="tool-cost">木材 6（水やり用）</span>
         </button>
 
         <button type="button" class="tool-btn demolish" data-tool="demolish">
@@ -1952,11 +1983,12 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
             <li>・「採取・指示」で木や光るキノコをクリックすると、魔理沙とアリスが歩いて採取し拠点へ運びます（同じ場所を再クリックで取消）。ドラッグでまとめて指示もできます。</li>
             <li>・上のバーの「魔石」は、森にときどき現れる青い結晶の「光る鉱脈（岩）」を「採取・指示」でクリック（ドラッグでまとめて）すると採掘して1〜2個手に入ります。木やキノコより少し時間がかかります。鉱脈は時間がたつとまた現れます。</li>
             <li>・「星の雫」は井戸で水を汲む（畑の水やり）たびに8%で見つかるレア素材です（博麗霊夢だと少し確率アップ）。見つけると頭上にキラキラの演出が出ます。</li>
-            <li>・魔石は「森の小さな井戸」の建築、エリクサー・万能薬、投資・強化のLv.3以降に必要です。魔石と星の雫で作れる上級商品「大賢者のエリクサー」「星屑の魔導書」は高単価・高評判です。</li>
+            <li>・魔石は、大賢者のエリクサー・星屑の魔導書、投資・強化のLv.3以降に必要です。魔石と星の雫で作れる上級商品は高単価・高評判です。</li>
+            <li>・お店ランクが上がると、少しずつできることが増えます。ランク1は木材とキノコだけで作れる基本商品のみ。ランク2で薬草（最初は持っていません。畑で育てて集めます）・魔法の畑・森の小さな井戸（水やり用）・ハーブティーなどの中級商品が解放され、ランク3で光る鉱脈（魔石）・星の雫・上級商品・投資のLv.3以降が解放されます。まだ使えないものには「🔒 ロック中（ランク○で解放）」と表示され、押せません。ランクが上がった瞬間にロックが解けて知らせます。</li>
             <li>・「採取・指示」はドラッグで範囲選択もできます。範囲内の木・キノコ・育ったポットをまとめて予約します。</li>
             <li>・「魔法の苗木（キノコ1）」で木を植えて増やせます。時間で育ち、井戸の近くなら2倍速です。育ったら「採取・指示」で伐採します。</li>
             <li>・「キノコ栽培ポット」は12秒でキノコが育ちます。育つと吹き出しが出るので、「採取・指示」でクリックすると収穫に向かいます（自動では回収しません）。「解体」で撤去すると素材の半分が戻ります。</li>
-            <li>・「魔法の畑（木材2）」の育て方：①空の畑をクリック（何も植えていない畑だけをドラッグで囲めばまとめて）して「光るキノコの種」か「魔法の薬草の種」を選ぶと、種まきの予約になります（種袋アイコン）。②手の空いたキャラが畑まで歩いて行って種をまきます。③まいた直後は「水やり待ち（水滴アイコン）」で、水やりが終わるまで成長ゲージは0%のままです。「森の小さな井戸（木材4・魔石1）」があれば、キャラが水を汲んで水やりに行きます（井戸がないと「井戸が必要です」と出ます）。④水やりが終わると土が湿って成長スタート。実ったら吹き出しが出るので、「採取・指示」でクリック（ドラッグでまとめて）すると収穫に向かいます。予約中の畑をもう一度クリックすると取り消せます。</li>
+            <li>・「魔法の畑（木材2）」の育て方：①空の畑をクリック（何も植えていない畑だけをドラッグで囲めばまとめて）して「光るキノコの種」か「魔法の薬草の種」を選ぶと、種まきの予約になります（種袋アイコン）。②手の空いたキャラが畑まで歩いて行って種をまきます。③まいた直後は「水やり待ち（水滴アイコン）」で、水やりが終わるまで成長ゲージは0%のままです。「森の小さな井戸（木材6）」があれば、キャラが水を汲んで水やりに行きます（井戸がないと「井戸が必要です」と出ます）。畑も井戸も、お店がランク2になると建てられるようになります。井戸は最初は置かれていないので、畑の近くに自分で建ててください。④水やりが終わると土が湿って成長スタート。実ったら吹き出しが出るので、「採取・指示」でクリック（ドラッグでまとめて）すると収穫に向かいます。予約中の畑をもう一度クリックすると取り消せます。</li>
           </ul>
         </div>
         <div>
@@ -2077,7 +2109,7 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
       lamp:      { label: '魔法のランプ', wood: 2, mushroom: 1, money: 0, buildTime: 2.8 },
       flowerbed: { label: 'お花畑プランター', wood: 0, mushroom: 0, money: 250, buildTime: 1.6 },
       farm:      { label: '魔法の畑', wood: 2, mushroom: 0, money: 0, buildTime: 2.2 },
-      well:      { label: '森の小さな井戸', wood: 4, mushroom: 0, stone: 1, money: 0, buildTime: 3.4 },
+      well:      { label: '森の小さな井戸', wood: 6, mushroom: 0, money: 0, buildTime: 3.4 },
       sapling:   { label: '魔法の苗木', wood: 0, mushroom: 1, money: 0, buildTime: 0 }, // 建物ではなく「若い木」を植える
     };
     const SAPLING_GROW_TIME = 60.0; // 苗木が木に育つ秒数（井戸の近くなら2倍速）
@@ -2129,6 +2161,7 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
     const PRODUCTS = {
       soup: {
         id: 'soup',
+        unlock: 0, // 解放されるお店ランク（0=ランク1）
         category: 'food',
         label: '魔法のキノコスープ',
         shortLabel: 'スープ',
@@ -2140,6 +2173,7 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
       },
       charcoal: {
         id: 'charcoal',
+        unlock: 0, // 解放されるお店ランク（0=ランク1）
         category: 'goods',
         label: 'ミニ八卦炉の燃料炭',
         shortLabel: '燃料炭',
@@ -2151,6 +2185,7 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
       },
       potion: {
         id: 'potion',
+        unlock: 0, // 解放されるお店ランク（0=ランク1）
         category: 'medicine',
         label: '星屑の魔導ポーション',
         shortLabel: 'ポーション',
@@ -2162,6 +2197,7 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
       },
       dollkit: {
         id: 'dollkit',
+        unlock: 0, // 解放されるお店ランク（0=ランク1）
         category: 'goods',
         label: '上海人形のお手入れキット',
         shortLabel: '人形キット',
@@ -2173,19 +2209,20 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
       },
       elixir: {
         id: 'elixir',
+        unlock: 1, // 解放されるお店ランク（0=ランク1）
         category: 'medicine',
         label: '特注・賢者のエリクサー',
         shortLabel: 'エリクサー',
         wood: 3,
         mushroom: 5,
-        herb: 0,
-        stone: 1, // 魔石が必要な上級品
+        herb: 1,
         price: 250,
         rep: 4,
         craftTime: 4.0,
       },
       herbtea: {
         id: 'herbtea',
+        unlock: 1, // 解放されるお店ランク（0=ランク1）
         category: 'food',
         label: '薬草ハーブティー',
         shortLabel: 'ハーブティー',
@@ -2198,6 +2235,7 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
       },
       grandelixir: {
         id: 'grandelixir',
+        unlock: 2, // 解放されるお店ランク（0=ランク1）
         category: 'medicine',
         rare: true,
         label: '極上・大賢者のエリクサー',
@@ -2213,6 +2251,7 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
       },
       grimoire: {
         id: 'grimoire',
+        unlock: 2, // 解放されるお店ランク（0=ランク1）
         category: 'goods',
         rare: true,
         label: '星屑の魔導書',
@@ -2228,13 +2267,13 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
       },
       panacea: {
         id: 'panacea',
+        unlock: 1, // 解放されるお店ランク（0=ランク1）
         category: 'medicine',
         label: '秘伝・万能薬',
         shortLabel: '万能薬',
         wood: 0,
         mushroom: 2,
         herb: 2,
-        stone: 1, // 魔石が必要な上級品
         price: 170,
         rep: 4,
         craftTime: 3.8,
@@ -2758,6 +2797,11 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
         date: '12/23',
         title: '店内のレイアウトと魔理沙の家',
         items: [
+          { tag: 'ADJ', text: '最初からチェストに入っていた薬草2個をなくしました。ランク2で薬草が解放されてから、畑で育てて集めます（旧セーブの中身はそのまま）' },
+          { tag: 'ADJ', text: '森に最初から置いてあった井戸を撤去。ランク2で解放されたあと、自分で建てます（旧セーブの井戸はそのまま残ります）' },
+          { tag: 'ADJ', text: '素材・商品の見直し：エリクサーは薬草1を使うように、万能薬は魔石なしで作れるように。森の小さな井戸は魔石なし（木材6）で建てられます' },
+          { tag: 'ADJ', text: '序盤のお客さんは木材とキノコで作れる基本商品だけを注文するように。ランク2で薬草を使う中級商品、ランク3で上級商品も注文されます' },
+          { tag: 'NEW', text: 'お店ランクによる段階解放：ランク2で薬草・魔法の畑・井戸、ランク3で光る鉱脈（魔石）・星の雫・上級商品。未解放のボタンや素材には「🔒 ロック中（ランク○で解放）」を表示し、解放時には派手に通知' },
           { tag: 'ADJ', text: '更新情報を最新が一番上になる並びに整理。カテゴリを「NEW」「調整」「バグ修正」の3つにして、過去の項目も付け直しました' },
           { tag: 'NEW', text: '建築・解体などのツール選択中、マップ外の余白クリック／マップ上の右クリック／Escで「採取・指示」にすぐ戻れるように' },
           { tag: 'NEW', text: '右上に「⚙ 設定」を追加。下部操作パネルのサイズを小・中・大で切り替えでき、マップの表示エリアも自動で広がります（端末に保存）' },
@@ -3069,6 +3113,7 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
 
     // 井戸で水を汲むたびに、低確率で「星の雫」が見つかる（霊夢がいると少しだけ確率アップ）
     function rollStarDrop(ch) {
+      if (!isUnlocked('star')) return false; // 星の雫はランク3から
       const chance = ch && ch.id === 'reimu' ? STAR_DROP_CHANCE_REIMU : STAR_DROP_CHANCE;
       if (Math.random() >= chance) return false;
       if (storeResource('star', 1) < 1) {
@@ -3263,7 +3308,7 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
       // 光る鉱脈（魔石が採れる岩）を最初に少しだけ配置
       let orePlaced = 0;
       attempts = 0;
-      while (orePlaced < ORE_INITIAL_COUNT && attempts < 600) {
+      while (orePlaced < 0 && attempts < 600) { // 光る鉱脈は、お店がランク3になったときに森へ現れる
         attempts++;
         const x = Math.floor(rand() * COLS);
         const y = Math.floor(rand() * ROWS);
@@ -3286,24 +3331,7 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
       // 魔理沙・アリス（初期位置は魔法店の前）
       const characters = createDefaultCharacters();
 
-      // 拠点の近くに「森の小さな井戸」を1つ初期配置
-      const wellCell = grid[10][9];
-      if (!wellCell.resource && !wellCell.building) {
-        wellCell.building = {
-          id: 1,
-          kind: 'well',
-          x: 9,
-          y: 10,
-          built: true,
-          progress: 1,
-          buildTime: COSTS.well.buildTime,
-          claimedBy: null,
-          growTimer: 0,
-          ready: false,
-          popScale: 1,
-          phase: 0.4,
-        };
-      }
+      // 井戸は最初から置かない（ランク2で解放されたあと、プレイヤーが建てる）
 
       state = {
         mapSeed,
@@ -3311,12 +3339,13 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
         resources: {
           wood: 5,     // 初期木材 5個（初期上限5）
           mushroom: 2, // 初期キノコ 2個
-          herb: 2,     // 初期魔法の薬草 2個
+          herb: 0,     // 初期魔法の薬草 0個（ランク2で薬草が解放されてから、畑で育てて集める）
           stone: 0,    // 魔石（光る鉱脈から採掘）
           star: 0,     // 星の雫（井戸のレアドロップ）
         },
         money: INITIAL_MONEY,
         reputation: 0,
+        maxRank: 0,
         inventory: {
           soup: 1,
           charcoal: 1,
@@ -3429,6 +3458,7 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
           },
           money: Math.max(0, Math.floor(state.money ?? INITIAL_MONEY)),
           reputation: Math.max(0, Math.floor(state.reputation ?? 0)),
+          maxRank: Math.max(0, Math.floor(state.maxRank || 0)),
           inventory: Object.fromEntries(PRODUCT_ORDER.map((pid) => [pid, Math.max(0, Math.floor(state.inventory?.[pid] ?? 0))])),
           craftQueue: (state.craftQueue || []).map((q) => ({
             id: q.id,
@@ -3663,6 +3693,10 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
           })(),
           money: Number.isFinite(Number(data.money)) ? Math.max(0, Math.floor(Number(data.money))) : INITIAL_MONEY,
           reputation: Number.isFinite(Number(data.reputation)) ? Math.max(0, Math.floor(Number(data.reputation))) : 0,
+          maxRank: Math.max(
+            Math.min(SHOP_RANKS.length - 1, Math.max(0, Math.floor(Number(data.maxRank) || 0))),
+            getShopRank(Number.isFinite(Number(data.reputation)) ? Math.max(0, Math.floor(Number(data.reputation))) : 0).level
+          ),
           inventory: Object.fromEntries(
             PRODUCT_ORDER.map((pid) => [
               pid,
@@ -3720,6 +3754,16 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
           shopBounce: 0,
           uidCounter: maxId,
         };
+
+        // ランク3になる前は光る鉱脈を出さない（旧セーブにあれば取り除く。解放時にあらためて出現する）
+        if (!isUnlocked('ore')) {
+          for (let yy = 0; yy < ROWS; yy++) {
+            for (let xx = 0; xx < COLS; xx++) {
+              const rr = state.grid[yy][xx].resource;
+              if (rr && rr.kind === 'ore') state.grid[yy][xx].resource = null;
+            }
+          }
+        }
 
         // 廃止した投資（店舗の拡張・魔法の値付け強化）で払ったゴールドを返金
         if (state.legacyRefund > 0) {
@@ -3913,7 +3957,28 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
       setTimeout(() => el.classList.remove('bump'), 200);
     }
 
+    // 上部バーの素材と、建築ボタンのロック表示（ランクで解放されるまで暗いマスク＋🔒バッジ）
+    function setLockEl(el, level, short = false) {
+      if (!el) return;
+      const locked = getUnlockLevel() < level;
+      el.classList.toggle('is-locked', locked);
+      if (locked) el.dataset.lockLabel = lockLabel(level, short);
+      else delete el.dataset.lockLabel;
+      el.setAttribute('aria-disabled', locked ? 'true' : 'false');
+    }
+    function syncStaticLocks() {
+      if (!state) return;
+      setLockEl(document.getElementById('resHerbBox'), UNLOCK_LEVEL.herb, true);
+      setLockEl(document.getElementById('resStoneBox'), UNLOCK_LEVEL.stone, true);
+      setLockEl(document.getElementById('resStarBox'), UNLOCK_LEVEL.star, true);
+      document.querySelectorAll('.tool-btn[data-tool]').forEach((btn) => {
+        const lv = UNLOCK_LEVEL[btn.dataset.tool];
+        if (lv !== undefined) setLockEl(btn, lv);
+      });
+    }
+
     function syncResourceUI() {
+      syncStaticLocks();
       const setRes = (el, kind) => {
         const n = Math.floor(state.resources[kind] ?? 0);
         const full = getChestRoom(kind) < 1;
@@ -3946,6 +4011,26 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
     // =========================================================================
     // 霧雨魔法店の商売・接客・評判ランク・アップグレードロジック
     // =========================================================================
+    // ---- お店ランクによる段階アンロック（0=ランク1。一度解放したものは評判が下がってもロックし直さない） ----
+    const UNLOCK_LEVEL = { herb: 1, farm: 1, well: 1, stone: 2, star: 2, ore: 2 };
+    const RANK_UNLOCK_NOTES = {
+      1: ['薬草と「魔法の畑」', '「森の小さな井戸」', 'ハーブティー・エリクサー・万能薬の注文'],
+      2: ['森の「光る鉱脈」（魔石）', '「星の雫」', '大賢者のエリクサー・星屑の魔導書', '投資・強化のLv.3以降'],
+    };
+    function getUnlockLevel() {
+      return state ? Math.max(state.maxRank || 0, getShopRank().level) : 0;
+    }
+    function isUnlocked(key) {
+      return getUnlockLevel() >= (UNLOCK_LEVEL[key] ?? 0);
+    }
+    function isProductUnlocked(pid) {
+      const p = PRODUCTS[pid];
+      return !!p && getUnlockLevel() >= (p.unlock || 0);
+    }
+    function lockLabel(level, short = false) {
+      return short ? `🔒 ランク${level + 1}` : `🔒 ロック中\n（ランク${level + 1}で解放）`;
+    }
+
     function getShopRank(rep = state ? state.reputation : 0) {
       const val = Math.max(0, Math.floor(rep ?? 0));
       let current = SHOP_RANKS[0];
@@ -4186,6 +4271,11 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
     function queueCraftOrder(productId) {
       if (!state || !PRODUCTS[productId]) return;
       const prod = PRODUCTS[productId];
+      if (!isProductUnlocked(productId)) {
+        Sound.error();
+        showToast(`「${prod.label}」は ${lockLabel(prod.unlock || 0).replace('\n', '')}`, true);
+        return;
+      }
       if (!canCraftProduct(productId)) {
         Sound.rest();
         showToast(`「${prod.label}」の素材が足りません！`, true);
@@ -4339,10 +4429,12 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
         if (cost.star > 0) costParts.push(`星の雫${cost.star}`);
         const costText = `${costParts.join('・')}<span class="menu-chip-short"${affordable ? ' style="visibility:hidden"' : ''}> (素材不足)</span>`; // 幅が変わらないよう、非表示でも場所は確保
         const cls = ['menu-chip'];
+        const prodLocked = !isProductUnlocked(pid);
+        if (prodLocked) cls.push('is-locked');
         if (stock > 0) cls.push('has-stock');
         if (!affordable) cls.push('cant-afford');
         html.push(
-          `<button type="button" class="${cls.join(' ')}" data-product="${pid}" title="クリックで「${prod.label}」を作成予約（${costParts.join('＋')} → 売値${price}G / 評判+${prod.rep}）">` +
+          `<button type="button" class="${cls.join(' ')}"${prodLocked ? ` data-lock-label="${lockLabel(prod.unlock || 0)}" aria-disabled="true"` : ''} data-product="${pid}" title="クリックで「${prod.label}」を作成予約（${costParts.join('＋')} → 売値${price}G / 評判+${prod.rep}）">` +
             `<span class="menu-chip-icon">${getProductSvg(pid)}</span>` +
             `<span class="menu-chip-info">` +
               `<span class="menu-chip-top"><span class="menu-chip-name">${prod.shortLabel}</span><span class="menu-chip-price">${price}G</span></span>` +
@@ -4677,6 +4769,11 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
         showToast(`${def.label}はすでに最大レベルです`);
         return;
       }
+      if (isInvestLevelLocked(id, lv)) {
+        Sound.error();
+        showToast(`${def.label}のLv.${lv + 1}は ${lockLabel(UNLOCK_LEVEL.stone).replace('\n', '')}`, true);
+        return;
+      }
       const cost = def.costs[lv];
       const needStone = (def.stones && def.stones[lv]) || 0;
       const needStar = (def.stars && def.stars[lv]) || 0;
@@ -4708,6 +4805,13 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
       saveGame();
     }
 
+    // 魔石・星の雫が必要な強化レベルは、それらが解放される（ランク3）までロック
+    function isInvestLevelLocked(id, lv) {
+      const def = INVEST_DEFS[id];
+      const needs = ((def.stones && def.stones[lv]) || 0) > 0 || ((def.stars && def.stars[lv]) || 0) > 0;
+      return needs && !isUnlocked('stone');
+    }
+
     function syncInvestUI() {
       if (!investListEl || !state) return;
       const money = Math.floor(state.money ?? 0);
@@ -4721,18 +4825,19 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
         const cost = maxed ? 0 : def.costs[lv];
         const needStone = maxed ? 0 : ((def.stones && def.stones[lv]) || 0);
         const needStar = maxed ? 0 : ((def.stars && def.stars[lv]) || 0);
-        const afford = !maxed && money >= cost && (state.resources.stone ?? 0) >= needStone && (state.resources.star ?? 0) >= needStar;
+        const locked = !maxed && isInvestLevelLocked(id, lv);
+        const afford = !maxed && !locked && money >= cost && (state.resources.stone ?? 0) >= needStone && (state.resources.star ?? 0) >= needStar;
         const extra = (needStone > 0 ? `＋魔石${needStone}` : '') + (needStar > 0 ? `＋星の雫${needStar}` : '');
         const pips = Array.from({ length: getInvestMaxLevel(id) }, (_, i) => `<span class="invest-pip${i < lv ? ' on' : ''}"></span>`).join('');
         html.push(
-          `<div class="invest-card${maxed ? ' maxed' : ''}" title="${def.hint}">` +
+          `<div class="invest-card${maxed ? ' maxed' : ''}${locked ? ' is-locked' : ''}"${locked ? ` data-lock-label="${lockLabel(UNLOCK_LEVEL.stone)}"` : ''} title="${def.hint}">` +
             `<div class="invest-head"><span class="invest-name">${def.label}</span><span class="invest-lv">Lv.${lv}<small>/${getInvestMaxLevel(id)}</small></span></div>` +
             `<div class="invest-pips">${pips}</div>` +
             `<div class="invest-now">${getInvestEffectText(id, lv)}</div>` +
             (maxed
               ? `<div class="invest-next">最大レベルです</div><button type="button" class="invest-buy" disabled>MAX</button>`
               : `<div class="invest-next">次：${getInvestEffectText(id, lv + 1)}</div>` +
-                `<button type="button" class="invest-buy${afford ? '' : ' cant-afford'}" data-invest="${id}">Lv.${lv + 1} に強化 <b>${cost}G${extra}</b></button>`) +
+                `<button type="button" class="invest-buy${afford ? '' : ' cant-afford'}"${locked ? ' disabled' : ''} data-invest="${id}">Lv.${lv + 1} に強化 <b>${cost}G${extra}</b></button>`) +
           `</div>`
         );
       }
@@ -4742,7 +4847,7 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
         const canBuy = INVEST_ORDER.some((id) => {
           const l = getInvestLevel(id);
           const d = INVEST_DEFS[id];
-          return l < getInvestMaxLevel(d.id) && money >= d.costs[l]
+          return l < getInvestMaxLevel(d.id) && !isInvestLevelLocked(id, l) && money >= d.costs[l]
             && (state.resources.stone ?? 0) >= ((d.stones && d.stones[l]) || 0)
             && (state.resources.star ?? 0) >= ((d.stars && d.stars[l]) || 0);
         });
@@ -4837,18 +4942,22 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
       }
 
       const type = pickCustomerType();
-      let productId = type.preferred[Math.floor(Math.random() * type.preferred.length)];
+      // お店ランクで解放済みの商品だけを注文する（序盤は木材とキノコで作れる基本商品のみ）
+      let preferred = type.preferred.filter((id) => isProductUnlocked(id));
+      if (preferred.length === 0) preferred = ['soup'];
+      let productId = preferred[Math.floor(Math.random() * preferred.length)];
       // 商品棚に並んでいる商品があれば、そこから選んで注文しやすい（棚が空なら従来どおり）
-      const onShelf = type.preferred.filter((id) => getProductStock(id) > 0);
+      const onShelf = preferred.filter((id) => getProductStock(id) > 0);
       if (onShelf.length > 0 && Math.random() < 0.75) productId = onShelf[Math.floor(Math.random() * onShelf.length)];
       let altProducts = null;
       // 魔石・星の雫が必要な上級品は、在庫も作れる素材もないときは注文されにくくする（作れないお客さんを増やさない）
       if (PRODUCTS[productId] && PRODUCTS[productId].rare && getProductStock(productId) < 1 && !canCraftProduct(productId)) {
-        const plain = type.preferred.filter((id) => !(PRODUCTS[id] && PRODUCTS[id].rare));
+        const plain = preferred.filter((id) => !(PRODUCTS[id] && PRODUCTS[id].rare));
         if (plain.length > 0) productId = plain[Math.floor(Math.random() * plain.length)];
       }
-      if (type.orderPairs && Math.random() < (type.pairChance ?? 0.7)) {
-        altProducts = [...type.orderPairs[Math.floor(Math.random() * type.orderPairs.length)]];
+      const pairs = (type.orderPairs || []).filter((pr) => pr.every((id) => isProductUnlocked(id)));
+      if (pairs.length > 0 && Math.random() < (type.pairChance ?? 0.7)) {
+        altProducts = [...pairs[Math.floor(Math.random() * pairs.length)]];
         productId = altProducts.reduce((best, id) => (getProductStock(id) > getProductStock(best) ? id : best), altProducts[0]);
       }
       const slot = CUSTOMER_SLOTS[slotIndex];
@@ -5387,6 +5496,50 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
       if (best) c.productId = best;
     }
 
+    // 光る鉱脈を森に出す（ランク3の解放時）
+    function spawnUnlockOres() {
+      let placed = 0;
+      for (let tries = 0; tries < 800 && placed < ORE_INITIAL_COUNT; tries++) {
+        const x = Math.floor(Math.random() * COLS);
+        const y = Math.floor(Math.random() * ROWS);
+        if (isShopTile(x, y)) continue;
+        if (x >= 8 && x <= 16 && y >= 5 && y <= 13) continue;
+        const cell = state.grid[y][x];
+        if (cell.resource || cell.building) continue;
+        cell.resource = makeOreResource(x, y);
+        spawnBurst(x + 0.5, y + 0.5, 12, ['#5aa8ff', '#cfe6ff', '#ffffff'], 1.2, 2.6, true);
+        placed++;
+      }
+    }
+
+    // お店ランクが上がったら、新しく解放されるものを派手に知らせる
+    function checkRankUnlocks() {
+      if (!state) return;
+      const cur = getShopRank().level;
+      const prev = state.maxRank || 0;
+      if (cur <= prev) return;
+      state.maxRank = cur;
+      for (let lv = prev + 1; lv <= cur; lv++) {
+        const notes = RANK_UNLOCK_NOTES[lv];
+        if (!notes) continue;
+        showToast(`🔓 ランク${lv + 1}で解放！ ${notes.join('・')}`);
+        addIndoorPopup(6.0, 1.1, `🔓 ランク${lv + 1}解放！`, '#9ff5d8');
+        spawnIndoorBurst(6.0, 2.4, 30, ['#9ff5d8', '#ffe58c', '#ffffff', '#ff9fc8'], 2.8, 3.6);
+        spawnBurst(SHOP_MIN_X + 1.5, SHOP_MIN_Y + 0.2, 34, ['#9ff5d8', '#ffe58c', '#ffffff', '#ff9fc8'], 3.0, 4.0, true);
+        Sound.buildDone();
+        Sound.coin();
+        if (lv >= (UNLOCK_LEVEL.ore ?? 99)) {
+          spawnUnlockOres();
+          addPopup(SHOP_MIN_X + 1.5, SHOP_MIN_Y - 0.6, '森に光る鉱脈が現れた！', '#9cc9ff');
+        }
+      }
+      syncStaticLocks();
+      syncMenuUI();
+      syncInvestUI();
+      syncResourceUI();
+      saveGame();
+    }
+
     function isOrderBeingCrafted(c) {
       return c.altProducts ? c.altProducts.some((id) => isProductBeingCrafted(id)) : isProductBeingCrafted(c.productId);
     }
@@ -5738,6 +5891,11 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
 
     function setTool(tool) {
       if (!tool || (tool !== 'gather' && tool !== 'demolish' && !COSTS[tool])) return;
+      if (UNLOCK_LEVEL[tool] !== undefined && !isUnlocked(tool)) {
+        Sound.error();
+        showToast(`${COSTS[tool].label}は ${lockLabel(UNLOCK_LEVEL[tool]).replace('\n', '')}`, true);
+        return;
+      }
       closeSeedPicker();
       currentTool = tool;
       document.querySelectorAll('.tool-btn[data-tool]').forEach((btn) => {
@@ -6750,8 +6908,9 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
 
       // 光る鉱脈はときどき自然出現する（上限あり・店前の広場や建物のそばには出ない）
       if (state.chestOpen > 0) state.chestOpen = Math.max(0, state.chestOpen - dt * 1.4);
+      checkRankUnlocks();
       oreTimer += dt;
-      if (oreTimer >= ORE_RESPAWN_INTERVAL) {
+      if (oreTimer >= ORE_RESPAWN_INTERVAL && isUnlocked('ore')) {
         oreTimer = 0;
         let oreCount = 0;
         for (let yy = 0; yy < ROWS; yy++) for (let xx = 0; xx < COLS; xx++) {
