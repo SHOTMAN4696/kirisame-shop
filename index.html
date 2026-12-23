@@ -1125,10 +1125,12 @@
 
     .menu-chip-badges {
       display: flex;
-      align-items: center;
-      gap: 3px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 2px;
       margin-left: 4px;
-      flex-shrink: 0;
+      flex: 0 0 46px;
+      width: 46px;
     }
 
     .menu-badge {
@@ -1139,6 +1141,9 @@
       border-radius: 3px;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: clip;
     }
 
     .menu-badge.stock {
@@ -1150,6 +1155,12 @@
     .menu-badge.stock.zero {
       background: rgba(150, 158, 150, 0.14);
       border-color: rgba(150, 158, 150, 0.28);
+      color: #aeb8ac;
+    }
+
+    .menu-badge.queue.zero {
+      background: rgba(150, 158, 150, 0.14);
+      border: 1px solid rgba(150, 158, 150, 0.28);
       color: #aeb8ac;
     }
 
@@ -1391,6 +1402,17 @@
 .bottom-bar .craft-panel,
 .bottom-bar .invest-panel,
 .bottom-bar .recruit-panel { flex: 1 1 100%; min-width: 0; order: 3; }
+
+/* ===== 表示サイズ設定（下部操作パネルの拡大縮小。保存はUI設定のみ） ===== */
+html[data-bottom-size="s"] .bottom-bar { zoom: 0.82; }
+html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
+.settings-row { display: flex; flex-direction: column; gap: 8px; }
+.settings-label { font-size: 13px; font-weight: 700; color: #ffe8b3; }
+.settings-seg { display: flex; gap: 6px; }
+.settings-seg .icon-btn { min-width: 64px; }
+.settings-seg .icon-btn.active { background: var(--accent-gold-soft); border-color: var(--hud-border-strong); color: #ffe8b3; }
+.settings-note { margin: 0; font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
+.settings-panel { max-width: 420px; }
 
 /* ===== 建築／制作タブ ===== */
 .panel-tabs {
@@ -1682,6 +1704,7 @@
       <div class="top-actions">
         <button type="button" class="icon-btn" id="speedBtn" title="速度切替 (Space)">1x</button>
         <button type="button" class="icon-btn" id="soundBtn" title="効果音の切替">音 ON</button>
+        <button type="button" class="icon-btn" id="settingsBtn" title="ゲーム設定（表示サイズなど）">⚙ 設定</button>
         <button type="button" class="icon-btn" id="helpBtn" title="遊び方・画像差し替え">?</button>
         <button type="button" class="icon-btn" id="resetBtn" title="マップを初期化">やり直す</button>
       </div>
@@ -1895,6 +1918,26 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-panel settings-panel">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsModalTitle">ゲーム設定</h2>
+        <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="閉じる">閉じる ×</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-row">
+          <div class="settings-label">下部操作パネルのサイズ</div>
+          <div class="settings-seg" id="bottomSizeSeg" role="group" aria-label="下部操作パネルのサイズ">
+            <button type="button" class="icon-btn" data-size="s">小</button>
+            <button type="button" class="icon-btn" data-size="m">中</button>
+            <button type="button" class="icon-btn" data-size="l">大</button>
+          </div>
+          <p class="settings-note">建築・制作などのタブやボタン、キャラのカードの大きさを変えます。小さくすると上のマップが広くなります。設定はこの端末に自動保存されます。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
     <div class="modal-panel">
       <div class="modal-header">
@@ -1933,11 +1976,12 @@
             <li>・予約が入ると魔理沙かアリスが店内の調合釜へ歩いて制作し、完成すると商品の在庫が増えます。</li>
             <li>・お客さんはレジ前で完成品在庫から購入します。在庫が0個でも少し待ってくれるので、急いで作って間に合わせましょう！</li>
             <li>・画面右下の「優先度」ボタン（おまかせ／制作優先／建築優先／採取優先）で2人の役割分担を調整できます。</li>
-            <li>・店内ウィンドウ下の「商品棚を増設（150Gから段階的に値上がり）」で、カウンター奥の壁に商品棚を最大6つまで増やせます（最初は2つ・1つの棚に4個まで）。「撤去」を押してから棚をクリックすると半額で撤去できます。</li>
+            <li>・店内ウィンドウ下の「商品棚を増設（150Gから段階的に値上がり）」で、カウンター奥の壁に商品棚を最大6つまで増やせます（最初は2つ・1つの棚に4個まで）。棚がいっぱいになると、店の真ん中の陳列テーブル（4個まで）にも商品を並べます。店内には本の山や箒立てなど、魔理沙の家らしい小物もあります。「撤去」を押してから棚をクリックすると半額で撤去できます。</li>
             <li>・制作した商品は、キャラが調合釜から商品棚まで歩いて並べます。棚の絵の上にも実際に並んだ商品が表示され、お客さんは棚の商品を注文し、買われると棚から1つ減ってゴールドと評判が入ります。棚がいっぱいだと新しい制作は予約できないので、棚を増設しましょう。棚が空のときは、これまでどおりお客さんが少し待ってくれます。</li>
             <li>・チェストの管理ウィンドウでは、素材の枠をクリックして「1個売却」か「1枠まとめて売却」ができます（少額のゴールドになり、すぐ枠が空きます）。</li>
             <li>・素材は店内の「魔法のチェスト」に保管されます。キャラは森で集めた素材を店の中まで運んで、チェストにしまいます（制作・建築で使う素材もチェストから）。チェストは最初4スロットで、1スロットに同じ素材を5個まで入れられます。店内のチェストか、上のバーの「チェスト」をクリックすると、中身の確認・売却（1個、または1枠まとめて）と、ゴールドでの枠の拡張（+2スロットずつ、最大12スロット）ができます。拡張すると見た目も豪華になります。</li>
             <li>・チェストが満タンのときに集めた素材は、拠点（店の左前）の地面に置かれ、空きができるとキャラが拾ってチェストに運びます。地面の荷物がいっぱいになると、採取には行きません。</li>
+            <li>・右上の「⚙ 設定」で、下部操作パネルの大きさを「小・中・大」から選べます。小さくすると上のマップが広く表示されます（この端末に自動保存）。</li>
             <li>・「投資・強化」タブでは、所持金を使って「魔理沙のホウキ強化」「アリスの人形増設」（作業スピードアップ）を Lv.5 まで、「魔法のチェスト拡張」（収納スロット+2）を Lv.4 まで強化できます。レベルが上がるほど必要なゴールドも増えます。店内の商品を増やしたいときは、店内下の「商品棚を増設」を使います。</li>
             <li>・「豪華な魔法店の看板（400G）」や「自動調合釜（800G）」を買うと店内の見た目も豪華になり、商品は全9種・お店ランクは全4段階あります。</li>
           </ul>
@@ -2088,7 +2132,7 @@
         shortLabel: 'スープ',
         wood: 0,
         mushroom: 2,
-        price: 150,
+        price: 50,
         rep: 1,
         craftTime: 2.2,
       },
@@ -2099,7 +2143,7 @@
         shortLabel: '燃料炭',
         wood: 3,
         mushroom: 0,
-        price: 200,
+        price: 70,
         rep: 1,
         craftTime: 2.5,
       },
@@ -2110,7 +2154,7 @@
         shortLabel: 'ポーション',
         wood: 1,
         mushroom: 3,
-        price: 350,
+        price: 120,
         rep: 2,
         craftTime: 3.2,
       },
@@ -2121,7 +2165,7 @@
         shortLabel: '人形キット',
         wood: 2,
         mushroom: 1,
-        price: 280,
+        price: 90,
         rep: 2,
         craftTime: 3.0,
       },
@@ -2134,7 +2178,7 @@
         mushroom: 5,
         herb: 0,
         stone: 1, // 魔石が必要な上級品
-        price: 750,
+        price: 250,
         rep: 4,
         craftTime: 4.0,
       },
@@ -2146,7 +2190,7 @@
         wood: 0,
         mushroom: 0,
         herb: 2,
-        price: 220,
+        price: 70,
         rep: 2,
         craftTime: 2.8,
       },
@@ -2161,7 +2205,7 @@
         herb: 2,
         stone: 1,
         star: 1,
-        price: 1800,
+        price: 600,
         rep: 8,
         craftTime: 5.0,
       },
@@ -2176,7 +2220,7 @@
         herb: 0,
         stone: 2,
         star: 1,
-        price: 2200,
+        price: 730,
         rep: 10,
         craftTime: 5.5,
       },
@@ -2189,7 +2233,7 @@
         mushroom: 2,
         herb: 2,
         stone: 1, // 魔石が必要な上級品
-        price: 500,
+        price: 170,
         rep: 4,
         craftTime: 3.8,
       },
@@ -2257,7 +2301,7 @@
     const CHEST_MAX_LEVEL = 4; // 4→6→8→10→12 スロット
     const CHEST_KINDS = ['wood', 'mushroom', 'herb', 'stone', 'star']; // スロットに並ぶ順
     const STORAGE_LABELS = { wood: '木材', mushroom: 'キノコ', herb: '薬草', stone: '魔石', star: '星の雫' };
-    const CHEST_SELL_PRICE = { wood: 4, mushroom: 6, herb: 8, stone: 35, star: 120 }; // 売却額（1個）
+    const CHEST_SELL_PRICE = { wood: 10, mushroom: 10, herb: 10, stone: 40, star: 120 }; // 売却額（1個）
     const GROUND_DROP_LIMIT = 8; // 拠点の地面に置ける荷物の上限（これ以上は採取に行かない）
     // 商品棚：カウンターの奥の壁に並ぶ。完成した商品はキャラが棚に並べ、お客さんは棚の商品を買う
     const SHELF_SLOTS = 4; // 1つの商品棚に並べられる個数
@@ -2267,6 +2311,9 @@
     const SHELF_Y = 0.42;
     const SHELF_H = 1.38;
     const SHELF_MAX = 6;
+    // 店の真ん中に置く陳列テーブル（商品を4個並べられる。魔理沙の家の居間をかねた店内）
+    const TABLE_SPOT = { x: 3.3, y: 5.1 };
+    const TABLE_SLOTS = 4;
     const SHELF_ORDER = [2, 3, 1, 4, 0, 5]; // 増設する順（中央から外側へ）
     const SHELF_ADD_COSTS = { 2: 150, 3: 300, 4: 600, 5: 1000 }; // いま持っている棚の数 → 次の増設費用
     const CHEST_SPOT = { x: 8.35, y: 3.45 }; // 店内のチェストの位置
@@ -2280,7 +2327,7 @@
         id: 'chest',
         group: 'chest',
         label: '魔法のチェスト拡張',
-        costs: [300, 700, 1500, 3000],
+        costs: [600, 1400, 3000, 6000],
         maxLevel: CHEST_MAX_LEVEL,
         hint: '店内のチェストの収納スロットが+2増える（4→6→8→10→12）。見た目も豪華に！',
       },
@@ -2303,7 +2350,7 @@
       broom: {
         id: 'broom',
         label: '魔理沙のホウキ強化',
-        costs: [250, 600, 1100, 1800, 3000],
+        costs: [500, 1200, 2200, 3600, 6000],
         stones: [0, 0, 1, 2, 3],
         stars: [0, 0, 0, 0, 1],
         hint: '魔理沙の移動と採取が速くなる',
@@ -2311,7 +2358,7 @@
       dolls: {
         id: 'dolls',
         label: 'アリスの人形増設',
-        costs: [250, 600, 1100, 1800, 3000],
+        costs: [500, 1200, 2200, 3600, 6000],
         stones: [0, 0, 1, 2, 3],
         stars: [0, 0, 0, 0, 1],
         hint: 'アリスの建築・制作・収穫が速くなる（上海人形が手伝う）',
@@ -2445,7 +2492,6 @@
       { x: 6.0, y: 5.6 },
     ];
     const INDOOR_BROWSE_SPOTS = [
-      { x: 2.1, y: 3.15, kind: 'bookshelf', lines: ['ほう、珍しい魔導書があるな', 'どれにしようかな…', '古い魔法の本がいっぱいね'] },
       { x: 9.1, y: 3.2, kind: 'potions', lines: ['どれにしようかな…', 'キラキラした薬瓶ね！', 'いい香りの薬があるぞ'] },
       { x: 9.8, y: 4.0, kind: 'cauldron', lines: ['グツグツいい音がするな', 'いい調合ができそうね'] },
     ];
@@ -2706,6 +2752,19 @@
 
     const UPDATE_LOG = [
       {
+        date: '12/23',
+        title: '店内のレイアウトと魔理沙の家',
+        items: [
+          { tag: 'NEW', text: '店の真ん中に「陳列テーブル」を追加（商品を4個並べられます）。魔理沙の家でもあるので、本の山・箒立て・きのこ標本・ティーセットなど生活感のある小物を置き、待機中のキャラが見て回りながら話すようになりました' },
+          { tag: 'NEW', text: '右上に「⚙ 設定」を追加。下部操作パネルのサイズを小・中・大で切り替えでき、マップの表示エリアも自動で広がります（端末に保存）' },
+          { tag: 'FIX', text: '制作ボタンの「在庫」「予約」をボタン内に縦に並べて固定表示（予約を始めてもボタンの幅や画面サイズが変わらないように）' },
+          { tag: 'FIX', text: 'ゲーム内の金額はすべて10G単位に統一（商品の売値・チェストの売却額・撤去の払い戻しなど、端数が出ないように）' },
+          { tag: 'FIX', text: 'バランス調整：商品の売値を約3分の1に、投資・強化（ホウキ・人形・チェスト拡張）の費用を2倍に変更' },
+          { tag: 'NEW', text: '店内の壁の色を変更：上はクリーム色の星柄の壁紙、下は深緑の腰壁、天井には梁をつけて、床との対比がはっきりしました' },
+          { tag: 'FIX', text: '店内の本棚がなくなったため、キャラやお客さんは商品棚の前で商品をながめるように変更（魔導書の会話も整理）' },
+        ],
+      },
+      {
         date: '12/22',
         title: '序盤バランス・栽培の手応え',
         items: [
@@ -2798,7 +2857,7 @@
     const investListEl = document.getElementById('investList');
     const investTabBadgeEl = document.getElementById('investTabBadge');
     // 画面表示だけの状態（セーブ・同期の対象外。マルチプレイでもプレイヤーごとに持つ）
-    const uiState = { panel: 'build', craftCategory: 'all' };
+    const uiState = { panel: 'build', craftCategory: 'all', bottomSize: 'm' }; // 表示専用（セーブに入れない）
     const upgradeSignBtn = document.getElementById('upgradeSignBtn');
     const upgradeSignCostEl = document.getElementById('upgradeSignCost');
     const upgradeCauldronBtn = document.getElementById('upgradeCauldronBtn');
@@ -4083,7 +4142,7 @@
       const base = PRODUCTS[productId];
       if (!base) return 0;
       const mult = (state && state.upgrades && state.upgrades.sign ? 1.2 : 1.0) * getShelfMult();
-      return Math.round(base.price * mult);
+      return Math.max(10, Math.round(base.price * mult / 10) * 10); // 金額は10G単位にそろえる
     }
 
     function getProductStock(productId) {
@@ -4273,7 +4332,7 @@
         if (cost.wood > 0) costParts.push(`木材${cost.wood}`);
         if (cost.stone > 0) costParts.push(`魔石${cost.stone}`);
         if (cost.star > 0) costParts.push(`星の雫${cost.star}`);
-        const costText = affordable ? costParts.join('・') : `${costParts.join('・')} (素材不足)`;
+        const costText = `${costParts.join('・')}<span class="menu-chip-short"${affordable ? ' style="visibility:hidden"' : ''}> (素材不足)</span>`; // 幅が変わらないよう、非表示でも場所は確保
         const cls = ['menu-chip'];
         if (stock > 0) cls.push('has-stock');
         if (!affordable) cls.push('cant-afford');
@@ -4286,7 +4345,7 @@
             `</span>` +
             `<span class="menu-chip-badges">` +
               `<span class="menu-badge stock${stock === 0 ? ' zero' : ''}">在庫 ${stock}</span>` +
-              (queued > 0 ? `<span class="menu-badge queue">予約 ${queued}</span>` : '') +
+              `<span class="menu-badge queue${queued > 0 ? '' : ' zero'}">予約 ${queued}</span>` +
             `</span>` +
           `</button>`
         );
@@ -4376,7 +4435,7 @@
     }
 
     function getShelfCapacity() {
-      return getShelfPositions().length * SHELF_SLOTS;
+      return getShelfPositions().length * SHELF_SLOTS + TABLE_SLOTS;
     }
 
     function getShelfStockTotal() {
@@ -4401,6 +4460,15 @@
       const ps = getShelfPositions();
       const idx = Math.min(ps.length - 1, Math.floor(getShelfStockTotal() / SHELF_SLOTS));
       return getShelfCenterX(ps[Math.max(0, idx)]);
+    }
+
+    // 商品を並べに行く場所：棚がいっぱいなら真ん中の陳列テーブルの手前へ
+    function getShelfStandTarget() {
+      const ps = getShelfPositions();
+      if (getShelfStockTotal() >= ps.length * SHELF_SLOTS) {
+        return { x: TABLE_SPOT.x, y: TABLE_SPOT.y + 0.8, table: true };
+      }
+      return { x: getShelfStandX(), y: 1.98, table: false };
     }
 
     function getShelfAddCost() {
@@ -4441,13 +4509,13 @@
         showToast('商品棚は最低1つ必要です', true);
         return true;
       }
-      if (getShelfStockTotal() > (state.shelfPos.length - 1) * SHELF_SLOTS) {
+      if (getShelfStockTotal() > (state.shelfPos.length - 1) * SHELF_SLOTS + TABLE_SLOTS) {
         Sound.error();
         showToast('棚の商品が多くて撤去できません（先に売るか、棚に余裕を作ってください）', true);
         return true;
       }
       const n = state.shelfPos.length;
-      const refund = Math.floor((SHELF_ADD_COSTS[n - 1] ?? 150) / 2);
+      const refund = Math.round((SHELF_ADD_COSTS[n - 1] ?? 150) / 20) * 10;
       state.shelfPos = state.shelfPos.filter((p) => p !== pos);
       state.money += refund;
       Sound.demolish();
@@ -4548,7 +4616,7 @@
         }
         const f = state.interiorFurniture[idx];
         const def = INTERIOR_FURNITURE[f.kind];
-        const refund = Math.floor(def.cost / 2);
+        const refund = Math.round(def.cost / 20) * 10;
         state.interiorFurniture.splice(idx, 1);
         state.money += refund;
         Sound.demolish();
@@ -4836,8 +4904,16 @@
       return true;
     }
 
+    // 商品棚の前（カウンターの手前）でお客さんが商品をながめる位置。棚の数だけ増える
+    const SHELF_BROWSE_LINES = ['どれにしようかな…', '素敵な商品が並んでるわね', 'いい品揃えだな', 'ふむふむ、悪くないぜ'];
+    function getShelfBrowseSpots() {
+      const list = getShelfPositions().map(p => ({ x: getShelfCenterX(p), y: 3.35, kind: 'shelf', lines: SHELF_BROWSE_LINES }));
+      list.push({ x: TABLE_SPOT.x, y: TABLE_SPOT.y + 0.85, kind: 'table', lines: ['テーブルの商品もいいわね', 'お、これは掘り出し物だな', '手に取って見られるのね'] });
+      return list;
+    }
+
     function pickBrowseSpot() {
-      const pool = [...INDOOR_BROWSE_SPOTS];
+      const pool = [...INDOOR_BROWSE_SPOTS, ...getShelfBrowseSpots()];
       if (state && state.interiorFurniture) {
         for (const f of state.interiorFurniture) {
           const def = INTERIOR_FURNITURE[f.kind];
@@ -5229,6 +5305,7 @@
       }
 
       if (miko) earn = Math.round(earn * REIMU_SALE_BONUS);
+      earn = Math.max(10, Math.round(earn / 10) * 10); // 端数は出さない（10G単位）
       const repGain = (prod.rep || 1) + stats.repBonus + (miko && Math.random() < 0.3 ? 1 : 0);
       const prevRank = getShopRank();
       state.money += earn;
@@ -6347,7 +6424,7 @@
         const cost = COSTS[b.kind];
         const refundWood = b.built ? Math.floor((cost.wood || 0) / 2) : (cost.wood || 0);
         const refundMush = b.built ? Math.floor((cost.mushroom || 0) / 2) : (cost.mushroom || 0);
-        const refundMoney = b.built ? Math.floor((cost.money || 0) / 2) : (cost.money || 0);
+        const refundMoney = b.built ? Math.round((cost.money || 0) / 20) * 10 : (cost.money || 0);
         state.resources.wood += refundWood + ((b.kind === 'farm' && b.sowSeed && !b.crop) ? FARM_SEEDS[b.sowSeed].costWood : 0);
         state.resources.mushroom += refundMush;
         state.money += refundMoney;
@@ -6840,7 +6917,7 @@
 
     // =========================================================================
     // 待機中の気ままな過ごし方（ピタッと止まらない）
-    // 仕事がないキャラは「お庭を散歩」「本を読む」「仲間とおしゃべり」「店内の本棚や調合釜をのぞく」
+    // 仕事がないキャラは「お庭を散歩」「本を読む」「仲間とおしゃべり」「店内の商品棚や調合釜をのぞく」
     // を気ままに繰り返す。状態は ch.leisure（保存しない一時データ）に持ち、仕事が入れば即終了。
     // 新キャラのセリフは LEISURE_LINES にIDで1項目足すだけ（無ければ default を使う）。
     // =========================================================================
@@ -6850,32 +6927,48 @@
         look: ['いい天気だぜ', 'ふぁ〜あ、ひと休みだ', '次は何を作ろうかな'],
         meet: ['よっ、調子はどうだ？', 'サボってないか〜？', 'あとで一緒にキノコ狩りだぜ'],
         reply: ['まあまあだな！', 'お前こそな〜', 'おう！'],
-        shelf: ['この本、借りていくぜ…死ぬまで', '魔導書の並びを直しておくか'],
+        shelf: ['商品の並びを直しておくか', 'この棚、いい感じだぜ'],
         cauldron: ['釜の火加減よし、だぜ', 'いい匂いがするな'],
+        books: ['読みかけの本が山になってきたぜ', 'この山、いつか崩れそうだな…', '片付けは明日やるぜ'],
+        tea: ['ひと息いれるか、お茶だぜ', '紅茶がうまいな〜', 'アリスにも淹れてやるか'],
+        broom: ['相棒の箒、今日も絶好調だぜ', '箒の手入れは欠かせないぜ'],
+        mushroom: ['このきのこ標本は自慢のコレクションだぜ', 'こいつは食うなよ？毒きのこだぜ'],
       },
       alice: {
         read: ['この人形の本、参考になるわ', '（静かに読書中…）', 'ふふ、いい糸の使い方ね'],
         look: ['お庭のお花、きれいね', '上海、ちょっと休憩よ', '風が気持ちいいわ'],
         meet: ['あら、休憩中？', 'お茶でもいかが？', '次の仕事、手伝ってあげるわ'],
         reply: ['ええ、少しだけね', 'いただくわ', '頼りにしてるわ'],
-        shelf: ['本の並びが乱れてるわね', 'この魔導書、魔理沙のじゃないわよね…？'],
+        shelf: ['商品の並びが乱れてるわね', '棚のほこりを払っておくわ'],
         cauldron: ['釜の中、焦げてないかしら', '調合の材料を確認しておくわ'],
+        books: ['魔理沙の本、また積み上がってるわね', '少し整理しておこうかしら'],
+        tea: ['お茶のいい香り…', 'カップを借りるわね'],
+        broom: ['この箒、ずいぶん使い込んでるわね'],
+        mushroom: ['きのこの標本…魔理沙らしいわね', '毒きのこは触らないでおくわ'],
       },
       reimu: {
         read: ['ふぁ〜…文字を見ると眠くなるわね', '（ぼんやり読書中…）'],
         look: ['のどかねぇ', 'お茶が飲みたいわ', 'お賽銭、増えてないかしら'],
         meet: ['ねえ、お茶にしない？', 'ちゃんと働いてる？', 'のんびりしましょ'],
         reply: ['いいわね', '働いてるわよ、たぶん', 'そうね〜'],
-        shelf: ['難しそうな本ばっかりね', '魔理沙の本、どこから持ってきたのかしら'],
+        shelf: ['売れ行きはどうかしら', 'ちゃんと並んでるわね'],
         cauldron: ['ぐつぐつ言ってる…', 'これ、食べられるのかしら'],
+        books: ['本ばっかりね、片付けなさいよ', '足の踏み場がないじゃない'],
+        tea: ['お茶、淹れてくれない？', 'お茶菓子はないのかしら'],
+        broom: ['箒で境内の掃除も頼みたいわ'],
+        mushroom: ['このきのこ、おいしいのかしら…', 'ご飯にならないの？'],
       },
       default: {
         read: ['（本を読んでいる…）'],
         look: ['ひと休み〜', 'いい天気'],
         meet: ['やあ、休憩中？'],
         reply: ['うん！'],
-        shelf: ['いろんな本があるなあ'],
+        shelf: ['いろんな商品があるなあ'],
         cauldron: ['ぐつぐつ…'],
+        books: ['本がいっぱい…'],
+        tea: ['いい香りのお茶だ'],
+        broom: ['立派な箒だなあ'],
+        mushroom: ['きのこの標本だ'],
       },
     };
     const LEISURE_STATUS = {
@@ -6889,10 +6982,12 @@
     const LEISURE_WALK_MULT = 0.55; // ゆっくり歩く
     // 店内でのぞきに行く場所（本棚・薬棚・調合釜のそば）
     const LEISURE_INDOOR_SPOTS = [
-      { x: 2.3, y: 3.6, kind: 'shelf', dir: 'up' },
-      { x: 3.1, y: 3.7, kind: 'shelf', dir: 'up' },
       { x: 9.0, y: 4.3, kind: 'cauldron', dir: 'right' },
       { x: 8.6, y: 3.7, kind: 'cauldron', dir: 'up' },
+      { x: 2.0, y: 5.9, kind: 'books', dir: 'left' },
+      { x: 9.0, y: 8.4, kind: 'tea', dir: 'up' },
+      { x: 10.35, y: 7.3, kind: 'broom', dir: 'right' },
+      { x: 10.8, y: 5.85, kind: 'mushroom', dir: 'up' },
     ];
 
     function leisureLine(ch, kind) {
@@ -7031,7 +7126,8 @@
       const L = ch.leisure;
       for (let k = 0; k < 8; k++) {
         if (Math.random() < 0.7) {
-          const spot = LEISURE_INDOOR_SPOTS[Math.floor(Math.random() * LEISURE_INDOOR_SPOTS.length)];
+          const spots = [...LEISURE_INDOOR_SPOTS, ...getShelfPositions().map(p => ({ x: getShelfCenterX(p), y: 3.6, kind: 'shelf', dir: 'up' }))];
+          const spot = spots[Math.floor(Math.random() * spots.length)];
           if (isIndoorSpotCrowded(spot.x, spot.y, ch)) continue;
           L.spot = spot;
           ch.indoorPath = [{ x: spot.x, y: spot.y }];
@@ -7785,9 +7881,16 @@
                 const wingX = getClerkLayout(ch).wingX;
                 ch.indoorPhase = 'toShelf';
                 ch.indoorTimer = 0;
-                ch.indoorPath = (ch.indoorY ?? 1.98) > 2.25
-                  ? [{ x: wingX, y: 3.35 }, { x: wingX, y: 1.98 }, { x: getShelfStandX(), y: 1.98 }]
-                  : [{ x: getShelfStandX(), y: 1.98 }];
+                const stTgt = getShelfStandTarget();
+                if (stTgt.table) {
+                  ch.indoorPath = (ch.indoorY ?? 1.98) > 2.25
+                    ? [{ x: stTgt.x, y: stTgt.y }]
+                    : [{ x: wingX, y: 1.98 }, { x: wingX, y: 3.35 }, { x: stTgt.x, y: stTgt.y }];
+                } else {
+                  ch.indoorPath = (ch.indoorY ?? 1.98) > 2.25
+                    ? [{ x: wingX, y: 3.35 }, { x: wingX, y: 1.98 }, { x: stTgt.x, y: stTgt.y }]
+                    : [{ x: stTgt.x, y: stTgt.y }];
+                }
                 updateStatusLabel(ch);
                 syncResourceUI();
                 saveGame();
@@ -7811,12 +7914,13 @@
               ch.stocking = null;
               if (pid) {
                 const prod = PRODUCTS[pid];
+                const stTgt = getShelfStandTarget();
                 state.inventory[pid] = getProductStock(pid) + 1;
-                const sx = getShelfStandX();
+                const sx = stTgt.x;
                 Sound.deposit();
-                spawnIndoorBurst(sx, SHELF_Y + SHELF_H * 0.6, 8, ['#ffd966', '#fff8d4'], 1.2, 2.0);
-                addIndoorPopup(sx, SHELF_Y + 0.15, `${prod.shortLabel}を棚に陳列！`, '#ffe58c');
-                showToast(`${prod.label}を商品棚に並べました！（在庫 ${state.inventory[pid]}個）`);
+                spawnIndoorBurst(sx, stTgt.table ? TABLE_SPOT.y : SHELF_Y + SHELF_H * 0.6, 8, ['#ffd966', '#fff8d4'], 1.2, 2.0);
+                addIndoorPopup(sx, stTgt.table ? TABLE_SPOT.y - 0.5 : SHELF_Y + 0.15, `${prod.shortLabel}を${stTgt.table ? 'テーブルに' : '棚に'}陳列！`, '#ffe58c');
+                showToast(`${prod.label}を${stTgt.table ? '陳列テーブル' : '商品棚'}に並べました！（在庫 ${state.inventory[pid]}個）`);
                 syncResourceUI();
                 saveGame();
               }
@@ -8045,20 +8149,54 @@
         }
       }
 
-      // 奥の壁（温かい漆喰＋木組み腰壁）
+      // 奥の壁：上は淡いクリームの壁紙（縦縞と星模様）、下は深い緑の腰壁（パネル張り）
       const wallH = 2.0 * s;
-      const wallGrad = g.createLinearGradient(0, 0, 0, wallH);
-      wallGrad.addColorStop(0, '#4f3a2e');
-      wallGrad.addColorStop(0.55, '#6b4d38');
-      wallGrad.addColorStop(1, '#3d281c');
+      const wainTop = wallH - s * 0.62;
+      const wallGrad = g.createLinearGradient(0, 0, 0, wainTop);
+      wallGrad.addColorStop(0, '#d8c19a');
+      wallGrad.addColorStop(1, '#e8d6b4');
       g.fillStyle = wallGrad;
-      g.fillRect(0, 0, w, wallH);
-
-      // 腰壁の装飾ライン
-      g.fillStyle = '#362218';
-      g.fillRect(0, wallH - s * 0.42, w, s * 0.42);
+      g.fillRect(0, 0, w, wainTop);
+      // 壁紙の縦縞
+      for (let x = 0; x < INDOOR_COLS * 2; x++) {
+        g.fillStyle = x % 2 === 0 ? 'rgba(150, 110, 70, 0.10)' : 'rgba(255, 248, 225, 0.12)';
+        g.fillRect(x * s * 0.5, 0, s * 0.5, wainTop);
+      }
+      // 小さな星・月の模様
+      g.fillStyle = 'rgba(176, 128, 60, 0.38)';
+      for (let x = 0; x < INDOOR_COLS * 2; x++) {
+        const px = (x + 0.5) * s * 0.5 + (x % 2 ? s * 0.0 : 0);
+        const py = s * (x % 2 === 0 ? 0.62 : 1.02);
+        g.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const r = k % 2 === 0 ? 3.2 : 1.3, ang = (k / 8) * Math.PI * 2 - Math.PI / 2;
+          g.lineTo(px + Math.cos(ang) * r, py + Math.sin(ang) * r);
+        }
+        g.closePath();
+        g.fill();
+      }
+      // 天井の梁とクラウンモールディング
+      g.fillStyle = '#5a3a24';
+      g.fillRect(0, 0, w, s * 0.2);
       g.fillStyle = '#8b6240';
-      g.fillRect(0, wallH - s * 0.46, w, s * 0.08);
+      g.fillRect(0, s * 0.2, w, s * 0.05);
+      g.fillStyle = 'rgba(0,0,0,0.12)';
+      g.fillRect(0, s * 0.25, w, s * 0.06);
+      // 腰壁（深緑のパネル）
+      g.fillStyle = '#2f5a4c';
+      g.fillRect(0, wainTop, w, wallH - wainTop);
+      g.strokeStyle = '#1f3d33';
+      g.lineWidth = 2;
+      for (let px = 0; px < INDOOR_COLS; px++) {
+        g.strokeRect(px * s + s * 0.12, wainTop + s * 0.1, s * 0.76, wallH - wainTop - s * 0.2);
+      }
+      g.fillStyle = 'rgba(255,255,255,0.06)';
+      for (let px = 0; px < INDOOR_COLS; px++) g.fillRect(px * s + s * 0.14, wainTop + s * 0.12, s * 0.72, 3);
+      // 腰壁の上端レール（金色寄りの木）と巾木
+      g.fillStyle = '#c99b42';
+      g.fillRect(0, wainTop - s * 0.05, w, s * 0.07);
+      g.fillStyle = '#7a5530';
+      g.fillRect(0, wainTop + s * 0.02, w, s * 0.05);
       g.fillStyle = '#2a1a12';
       g.fillRect(0, wallH - 3, w, 3);
 
@@ -8110,12 +8248,18 @@
       }
 
       // 左右のサイド壁（立体フレーム）
-      g.fillStyle = '#2d1e15';
+      g.fillStyle = '#3d2a1c';
       g.fillRect(0, 0, s * 0.35, h);
       g.fillRect(w - s * 0.35, 0, s * 0.35, h);
-      g.fillStyle = '#473021';
+      g.fillStyle = '#8b6240';
       g.fillRect(s * 0.35, 0, 3, h);
       g.fillRect(w - s * 0.35 - 3, 0, 3, h);
+      // 柱の飾り（金の帯）
+      g.fillStyle = '#c99b42';
+      for (const py of [wallH - s * 0.9, wallH, h * 0.55, h - s * 0.9]) {
+        g.fillRect(0, py, s * 0.35, 3);
+        g.fillRect(w - s * 0.35, py, s * 0.35, 3);
+      }
 
       // 下壁（入り口の両脇）
       g.fillStyle = '#2d1e15';
@@ -8531,9 +8675,12 @@
           const ps = getShelfPositions();
           ps.forEach((p, k) => {
             const items = shelfItems.slice(k * SHELF_SLOTS, (k + 1) * SHELF_SLOTS);
-            const over = k === ps.length - 1 ? Math.max(0, shelfItems.length - ps.length * SHELF_SLOTS) : 0;
-            drawIndoorProductShelf((SHELF_X0 + p * SHELF_STEP) * s, SHELF_Y * s, SHELF_W * s, SHELF_H * s, s, items, over);
+            drawIndoorProductShelf((SHELF_X0 + p * SHELF_STEP) * s, SHELF_Y * s, SHELF_W * s, SHELF_H * s, s, items, 0);
           });
+          // 店の真ん中：陳列テーブルと、魔理沙の家らしい生活感のある小物
+          drawIndoorHomeDecor(s);
+          const tItems = shelfItems.slice(ps.length * SHELF_SLOTS);
+          drawIndoorDisplayTable(TABLE_SPOT.x * s, TABLE_SPOT.y * s, s, tItems.slice(0, TABLE_SLOTS), Math.max(0, tItems.length - TABLE_SLOTS));
         }
 
         // 4. 調合釜（右奥の横：自動調合釜アップグレードで豪華に！）
@@ -8804,6 +8951,112 @@
         ctx.font = `800 ${Math.max(10, Math.floor(s * 0.28))}px sans-serif`;
         ctx.textAlign = 'right';
         ctx.fillText(`+${over}`, x + w - 6, y + h - 6);
+      }
+      ctx.restore();
+    }
+
+    // 真ん中の陳列テーブル（商品を4個並べる）
+    function drawIndoorDisplayTable(cx, cy, s, items, over) {
+      ctx.save();
+      const w = s * 1.9, h = s * 0.8;
+      const x = cx - w / 2, y = cy - h / 2;
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath(); ctx.ellipse(cx, y + h + s * 0.32, w * 0.55, s * 0.14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#4a2c17'; // 脚
+      ctx.fillRect(x + s * 0.12, y + h - 2, s * 0.14, s * 0.5);
+      ctx.fillRect(x + w - s * 0.26, y + h - 2, s * 0.14, s * 0.5);
+      ctx.fillStyle = '#7a4b2a'; // 天板
+      ctx.strokeStyle = '#29160b'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#7b2f55'; // テーブルクロス
+      ctx.beginPath(); ctx.roundRect(x + s * 0.1, y + s * 0.08, w - s * 0.2, h - s * 0.16, 4); ctx.fill();
+      ctx.fillStyle = '#e8c36a';
+      ctx.fillRect(x + s * 0.1, y + h - s * 0.2, w - s * 0.2, s * 0.05);
+      for (let i = 0; i < TABLE_SLOTS; i++) {
+        const ix = x + w * (0.15 + i * 0.233), iy = y + h * 0.48;
+        if (items[i]) drawProductIcon(items[i], ix, iy, s * 0.24);
+        else {
+          ctx.strokeStyle = 'rgba(255,224,150,0.25)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+          ctx.strokeRect(ix - s * 0.18, iy - s * 0.18, s * 0.36, s * 0.36); ctx.setLineDash([]);
+        }
+      }
+      if (over > 0) {
+        ctx.fillStyle = '#ff9a8a'; ctx.font = `800 ${Math.max(10, Math.floor(s * 0.28))}px sans-serif`;
+        ctx.textAlign = 'right'; ctx.fillText(`+${over}`, x + w - 6, y + h - 6);
+      }
+      ctx.restore();
+    }
+
+    // 魔理沙の家らしい小物：本の山・箒立て・きのこ標本・ティーセット
+    function drawIndoorHomeDecor(s) {
+      ctx.save();
+      const rr = (x, y, w, h, r, fill, stroke) => {
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+      };
+      const shadow = (cx, cy, rx) => { ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(cx, cy, rx, rx * 0.25, 0, 0, Math.PI * 2); ctx.fill(); };
+      // --- 本の山（左の壁ぎわ）---
+      {
+        const x = 0.95 * s, y = 5.75 * s;
+        shadow(x + s * 0.35, y + s * 0.5, s * 0.5);
+        const cols = ['#8a3a3a', '#3a5f8a', '#4f7a3f', '#8a6a2a', '#5a3a7a'];
+        for (let i = 0; i < 5; i++) {
+          const bw = s * (0.62 - (i % 2) * 0.08), bx = x + (i % 2) * s * 0.06;
+          const by = y + s * 0.5 - (i + 1) * s * 0.11;
+          rr(bx, by, bw, s * 0.1, 2, cols[i], '#1d1109');
+          ctx.fillStyle = '#f2e8cf'; ctx.fillRect(bx + 3, by + s * 0.03, bw - 6, 2);
+        }
+        // 上に開いた本
+        ctx.fillStyle = '#f7efd8'; ctx.fillRect(x + s * 0.06, y - s * 0.12, s * 0.5, 3);
+      }
+      // --- 箒立て（右の壁ぎわ）---
+      {
+        const x = 11.0 * s, y = 6.6 * s;
+        shadow(x, y + s * 0.62, s * 0.3);
+        ctx.strokeStyle = '#a9773a'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(x - s * 0.06, y + s * 0.5); ctx.lineTo(x - s * 0.2, y - s * 0.55); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + s * 0.04, y + s * 0.5); ctx.lineTo(x + s * 0.1, y - s * 0.62); ctx.stroke();
+        ctx.fillStyle = '#d9b25a';
+        ctx.beginPath(); ctx.moveTo(x - s * 0.3, y + s * 0.62); ctx.lineTo(x - s * 0.02, y + s * 0.62); ctx.lineTo(x - s * 0.08, y + s * 0.2); ctx.lineTo(x - s * 0.22, y + s * 0.2); ctx.closePath(); ctx.fill();
+        rr(x - s * 0.34, y + s * 0.42, s * 0.62, s * 0.2, 4, '#5c3720', '#29160b'); // 立て
+      }
+      // --- きのこ標本ケース（右の壁ぎわ）---
+      {
+        const x = 10.35 * s, y = 4.5 * s, w = 0.95 * s, h = 1.0 * s;
+        shadow(x + w / 2, y + h + 3, w * 0.55);
+        rr(x, y, w, h, 4, '#5c3720', '#29160b');
+        rr(x + 4, y + 4, w - 8, h - 8, 3, '#241a2c');
+        const mc = ['#e0523a', '#e9d36a', '#b58ad9', '#7ee8c7'];
+        for (let i = 0; i < 4; i++) {
+          const mx = x + w * (0.28 + (i % 2) * 0.44), my = y + h * (0.38 + Math.floor(i / 2) * 0.38);
+          ctx.fillStyle = '#efe6cf'; ctx.fillRect(mx - 1.5, my, 3, s * 0.12);
+          ctx.fillStyle = mc[i]; ctx.beginPath(); ctx.arc(mx, my, s * 0.1, Math.PI, 0); ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(190,230,255,0.12)'; ctx.fillRect(x + 4, y + 4, w - 8, h - 8);
+      }
+      // --- ティーセット（右下の小さな丸テーブルと椅子）---
+      {
+        const cx = 9.0 * s, cy = 7.6 * s;
+        shadow(cx, cy + s * 0.5, s * 0.6);
+        ctx.fillStyle = '#6b4a2a'; ctx.fillRect(cx - 3, cy, 6, s * 0.45);
+        ctx.fillStyle = '#7a4b2a'; ctx.strokeStyle = '#29160b'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(cx, cy, s * 0.55, s * 0.28, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f2ecdc'; // ティーカップ2つ
+        for (const dx of [-0.25, 0.22]) { ctx.beginPath(); ctx.ellipse(cx + dx * s, cy - 2, s * 0.09, s * 0.06, 0, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = '#c9a16a'; ctx.fillRect(cx - 3, cy - s * 0.16, 7, s * 0.12); // ポット
+        ctx.fillStyle = '#e8e0cf'; ctx.beginPath(); ctx.arc(cx + 0.5, cy - s * 0.16, 3.5, Math.PI, 0); ctx.fill();
+        for (const dx of [-0.95, 0.95]) { // 椅子（丸スツール）
+          ctx.fillStyle = '#8a3a3a'; ctx.beginPath(); ctx.ellipse(cx + dx * s * 0.62, cy + s * 0.1, s * 0.22, s * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#4a2c17'; ctx.fillRect(cx + dx * s * 0.62 - 2, cy + s * 0.1, 4, s * 0.3);
+        }
+        // ゆらぐ湯気
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5;
+        const t = performance.now() / 600;
+        for (const dx of [-0.25, 0.22]) {
+          ctx.beginPath(); ctx.moveTo(cx + dx * s, cy - 6);
+          ctx.quadraticCurveTo(cx + dx * s + Math.sin(t) * 3, cy - 14, cx + dx * s, cy - 20); ctx.stroke();
+        }
       }
       ctx.restore();
     }
@@ -13097,6 +13350,34 @@
       renderChestWindow();
     });
 
+    // ---- ゲーム設定（表示サイズ：セーブデータには入れず、この端末のUI設定として保存） ----
+    const BOTTOM_SIZE_PREF_KEY = 'kirisame_ui_bottom_size';
+    const BOTTOM_SIZES = ['s', 'm', 'l'];
+    const settingsModal = document.getElementById('settingsModal');
+    const bottomSizeSeg = document.getElementById('bottomSizeSeg');
+    function applyBottomSize(size, save = true) {
+      if (!BOTTOM_SIZES.includes(size)) size = 'm';
+      uiState.bottomSize = size;
+      document.documentElement.dataset.bottomSize = size;
+      bottomSizeSeg.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.size === size));
+      if (save) {
+        try { localStorage.setItem(BOTTOM_SIZE_PREF_KEY, size); } catch (_e) { /* 保存できなくても動作は続ける */ }
+      }
+      if (save) resizeCanvas(); // 起動時はあとで通常どおりサイズが決まる
+    }
+    {
+      let saved = 'm';
+      try { saved = localStorage.getItem(BOTTOM_SIZE_PREF_KEY) || 'm'; } catch (_e) { /* ignore */ }
+      applyBottomSize(saved, false);
+    }
+    bottomSizeSeg.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-size]');
+      if (b) applyBottomSize(b.dataset.size);
+    });
+    document.getElementById('settingsBtn').addEventListener('click', () => settingsModal.classList.add('open'));
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
+    settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.remove('open'); });
+
     const helpModal = document.getElementById('helpModal');
     document.getElementById('helpBtn').addEventListener('click', () => {
       helpModal.classList.add('open');
@@ -13171,6 +13452,7 @@
         closeCharMenus();
         closeChestWindow();
         helpModal.classList.remove('open');
+        settingsModal.classList.remove('open');
         closeResetModal();
         closeSeedPicker();
         currentFurnitureTool = null;
