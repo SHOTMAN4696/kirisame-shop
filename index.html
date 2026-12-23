@@ -380,6 +380,7 @@
       background: #7ee8c7;
     }
     .update-tag.fix { background: #f0b849; }
+    .update-tag.bug { background: #ff8f8f; }
     .update-log.collapsed { flex-basis: 34px; }
     .update-log.collapsed .update-log-body { display: none; }
     .update-log.collapsed .update-log-head { flex: 1; flex-direction: column; justify-content: flex-start; padding: 10px 0; border-bottom: 0; gap: 8px; }
@@ -1982,6 +1983,7 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
             <li>・素材は店内の「魔法のチェスト」に保管されます。キャラは森で集めた素材を店の中まで運んで、チェストにしまいます（制作・建築で使う素材もチェストから）。チェストは最初4スロットで、1スロットに同じ素材を5個まで入れられます。店内のチェストか、上のバーの「チェスト」をクリックすると、中身の確認・売却（1個、または1枠まとめて）と、ゴールドでの枠の拡張（+2スロットずつ、最大12スロット）ができます。拡張すると見た目も豪華になります。</li>
             <li>・チェストが満タンのときに集めた素材は、拠点（店の左前）の地面に置かれ、空きができるとキャラが拾ってチェストに運びます。地面の荷物がいっぱいになると、採取には行きません。</li>
             <li>・右上の「⚙ 設定」で、下部操作パネルの大きさを「小・中・大」から選べます。小さくすると上のマップが広く表示されます（この端末に自動保存）。</li>
+            <li>・建築・解体などのツールを選んでいるときに、マップの外側の余白をクリックするか、マップ上で右クリック（またはEsc）すると、すぐに「採取・指示」へ戻れます。ボタンやパネルを押したときは切り替わりません。</li>
             <li>・「投資・強化」タブでは、所持金を使って「魔理沙のホウキ強化」「アリスの人形増設」（作業スピードアップ）を Lv.5 まで、「魔法のチェスト拡張」（収納スロット+2）を Lv.4 まで強化できます。レベルが上がるほど必要なゴールドも増えます。店内の商品を増やしたいときは、店内下の「商品棚を増設」を使います。</li>
             <li>・「豪華な魔法店の看板（400G）」や「自動調合釜（800G）」を買うと店内の見た目も豪華になり、商品は全9種・お店ランクは全4段階あります。</li>
           </ul>
@@ -2744,50 +2746,53 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
 
     // =========================================================================
     // アップデート情報（画面右のパネルに表示）。新しい更新は配列の「先頭」に1ブロック足すだけ。
-    // items は短く端的に。tag: 'NEW'=今回の更新 / 'FIX'=調整・修正
+    // items は短く端的に。tag: 'NEW'=新要素 / 'ADJ'=調整 / 'BUG'=バグ修正
     // =========================================================================
     for (const cid of Object.keys(ORE_DIALOGUES)) {
       if (DIALOGUES[cid]) DIALOGUES[cid].mine = ORE_DIALOGUES[cid];
     }
 
+    // 更新情報は新しいものが上。ブロックも項目も先頭が最新。tag は 'NEW'（新要素）/ 'ADJ'（調整・仕様変更）/ 'BUG'（バグ修正）
     const UPDATE_LOG = [
       {
         date: '12/23',
         title: '店内のレイアウトと魔理沙の家',
         items: [
-          { tag: 'NEW', text: '店の真ん中に「陳列テーブル」を追加（商品を4個並べられます）。魔理沙の家でもあるので、本の山・箒立て・きのこ標本・ティーセットなど生活感のある小物を置き、待機中のキャラが見て回りながら話すようになりました' },
+          { tag: 'ADJ', text: '更新情報を最新が一番上になる並びに整理。カテゴリを「NEW」「調整」「バグ修正」の3つにして、過去の項目も付け直しました' },
+          { tag: 'NEW', text: '建築・解体などのツール選択中、マップ外の余白クリック／マップ上の右クリック／Escで「採取・指示」にすぐ戻れるように' },
           { tag: 'NEW', text: '右上に「⚙ 設定」を追加。下部操作パネルのサイズを小・中・大で切り替えでき、マップの表示エリアも自動で広がります（端末に保存）' },
-          { tag: 'FIX', text: '制作ボタンの「在庫」「予約」をボタン内に縦に並べて固定表示（予約を始めてもボタンの幅や画面サイズが変わらないように）' },
-          { tag: 'FIX', text: 'ゲーム内の金額はすべて10G単位に統一（商品の売値・チェストの売却額・撤去の払い戻しなど、端数が出ないように）' },
-          { tag: 'FIX', text: 'バランス調整：商品の売値を約3分の1に、投資・強化（ホウキ・人形・チェスト拡張）の費用を2倍に変更' },
-          { tag: 'NEW', text: '店内の壁の色を変更：上はクリーム色の星柄の壁紙、下は深緑の腰壁、天井には梁をつけて、床との対比がはっきりしました' },
-          { tag: 'FIX', text: '店内の本棚がなくなったため、キャラやお客さんは商品棚の前で商品をながめるように変更（魔導書の会話も整理）' },
+          { tag: 'BUG', text: '制作ボタンの「在庫」「予約」をボタン内に縦に並べて固定表示（予約を始めてもボタンの幅や画面サイズが変わらないように）' },
+          { tag: 'ADJ', text: 'ゲーム内の金額はすべて10G単位に統一（商品の売値・チェストの売却額・撤去の払い戻しなど、端数が出ないように）' },
+          { tag: 'ADJ', text: 'バランス調整：商品の売値を約3分の1に、投資・強化（ホウキ・人形・チェスト拡張）の費用を2倍に変更' },
+          { tag: 'ADJ', text: '店内の壁の色を変更：上はクリーム色の星柄の壁紙、下は深緑の腰壁、天井には梁をつけて、床との対比がはっきりしました' },
+          { tag: 'NEW', text: '店の真ん中に「陳列テーブル」を追加（商品を4個並べられます）。魔理沙の家でもあるので、本の山・箒立て・きのこ標本・ティーセットなど生活感のある小物を置き、待機中のキャラが見て回りながら話すようになりました' },
+          { tag: 'BUG', text: '店内の本棚がなくなったため、キャラやお客さんは商品棚の前で商品をながめるように変更（魔導書の会話も整理）' },
         ],
       },
       {
         date: '12/22',
         title: '序盤バランス・栽培の手応え',
         items: [
-          { tag: 'FIX', text: '投資・強化から「店舗の拡張」と「魔法の値付け強化」を削除（払った分は返金。同時に来店できる人数は評判ランクで決まります）' },
+          { tag: 'ADJ', text: '投資・強化から「店舗の拡張」と「魔法の値付け強化」を削除（払った分は返金。同時に来店できる人数は評判ランクで決まります）' },
           { tag: 'NEW', text: '店内の「商品棚」システム：棚を増設して商品を陳列。制作した商品はキャラが棚に並べ、お客さんは棚の商品を買います（ソファ等の家具ボタンは廃止）' },
-          { tag: 'NEW', text: 'チェストの整理は「1個売却」「1枠まとめて売却」に（破棄ボタンは廃止）' },
+          { tag: 'ADJ', text: 'チェストの整理は「1個売却」「1枠まとめて売却」に（破棄ボタンは廃止）' },
           { tag: 'NEW', text: '素材は店内の「魔法のチェスト」（4スロット・1枠5個）に保管。クリックで中身の管理、ゴールドで枠を拡張（最大12）。キャラはチェストまで運びます' },
-          { tag: 'FIX', text: '素材ごとの保管上限と個別倉庫拡張は廃止し、チェストのスロット制に置き換え（旧セーブは強化レベルを引き継ぎ）' },
-          { tag: 'FIX', text: '初期所持金を1000Gから300Gに引き下げ。序盤は商品を売って資金を貯めましょう' },
+          { tag: 'ADJ', text: '素材ごとの保管上限と個別倉庫拡張は廃止し、チェストのスロット制に置き換え（旧セーブは強化レベルを引き継ぎ）' },
+          { tag: 'ADJ', text: '初期所持金を1000Gから300Gに引き下げ。序盤は商品を売って資金を貯めましょう' },
           { tag: 'NEW', text: '新素材「魔石」（森の光る鉱脈を採取・指示で採掘）と「星の雫」（井戸で水を汲むと8%でレア発見）を追加' },
           { tag: 'NEW', text: '上級商品「大賢者のエリクサー」「星屑の魔導書」を制作タブに追加。エリクサー・万能薬・井戸・投資Lv.3〜に魔石が必要に' },
-          { tag: 'NEW', text: '畑の育て方を変更：種まき予約→キャラが種まき→水やり→成長→収穫。水やりまで育ちません' },
-          { tag: 'FIX', text: '店内で休憩中に新しい指示を出すと、ワープせず店内を歩いて出口から向かうように' },
+          { tag: 'ADJ', text: '畑の育て方を変更：種まき予約→キャラが種まき→水やり→成長→収穫。水やりまで育ちません' },
+          { tag: 'BUG', text: '店内で休憩中に新しい指示を出すと、ワープせず店内を歩いて出口から向かうように' },
           { tag: 'NEW', text: '何も植えていない畑だけをドラッグ選択すると、まとめて種まきできます' },
-          { tag: 'FIX', text: '畑の作物も自動収穫をやめました。実ったらクリックか範囲選択で収穫を指示' },
+          { tag: 'ADJ', text: '畑の作物も自動収穫をやめました。実ったらクリックか範囲選択で収穫を指示' },
           { tag: 'NEW', text: 'パチュリー・にとりの「AかB」注文：アイコンが交互に表示され、在庫の多いほうを渡して満足' },
-          { tag: 'FIX', text: 'お休み中のキャラが重ならないように。セリフも今の行動に合うものに調整' },
-          { tag: 'FIX', text: '建築メニューを整理。木の柵・魔法のランプ・お花畑は一旦お休み（置いてあるものは残ります）' },
+          { tag: 'BUG', text: 'お休み中のキャラが重ならないように。セリフも今の行動に合うものに調整' },
+          { tag: 'ADJ', text: '建築メニューを整理。木の柵・魔法のランプ・お花畑は一旦お休み（置いてあるものは残ります）' },
           { tag: 'NEW', text: '「採取・指示」をドラッグで範囲選択。範囲内の木・キノコ・育ったポットをまとめて予約' },
           { tag: 'NEW', text: '魔法の苗木を追加。木を植えて育てられます（井戸の近くなら2倍速）' },
-          { tag: 'FIX', text: 'キノコ栽培ポットは自動回収をやめました。育ったら「採取・指示」でクリック' },
-          { tag: 'FIX', text: '序盤はお客さんがゆっくり来店。人気になるほど賑やかに' },
-          { tag: 'FIX', text: '無名の雑貨屋の間は、待たせて帰られても評判は下がりません' },
+          { tag: 'ADJ', text: 'キノコ栽培ポットは自動回収をやめました。育ったら「採取・指示」でクリック' },
+          { tag: 'ADJ', text: '序盤はお客さんがゆっくり来店。人気になるほど賑やかに' },
+          { tag: 'ADJ', text: '無名の雑貨屋の間は、待たせて帰られても評判は下がりません' },
         ],
       },
       {
@@ -2795,10 +2800,10 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
         title: 'お店の人の流れ',
         items: [
           { tag: 'NEW', text: '怒って帰られると評判ダウン。ランクが下がることも' },
-          { tag: 'FIX', text: '来店間隔にゆらぎ。静かな時間や、連れ立ち来店も' },
-          { tag: 'FIX', text: '同じネームドキャラは同時に1人だけ。帰宅後30秒は来ません' },
+          { tag: 'ADJ', text: '来店間隔にゆらぎ。静かな時間や、連れ立ち来店も' },
+          { tag: 'ADJ', text: '同じネームドキャラは同時に1人だけ。帰宅後30秒は来ません' },
           { tag: 'NEW', text: '待機中のキャラが散歩・読書・おしゃべり' },
-          { tag: 'FIX', text: '店番専任の人も商品を制作。接客は店番専任が担当' },
+          { tag: 'ADJ', text: '店番専任の人も商品を制作。接客は店番専任が担当' },
         ],
       },
       {
@@ -13440,6 +13445,35 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
       });
     }
 
+    // ---- ツールを手早く「採取・指示」へ戻す（マップ外の余白クリック／マップ上の右クリック／Esc） ----
+    function resetToGatherTool() {
+      const active = currentTool !== 'gather' || !!currentFurnitureTool;
+      closeSeedPicker();
+      if (currentFurnitureTool) {
+        currentFurnitureTool = null;
+        syncInteriorUI();
+      }
+      if (currentTool !== 'gather') setTool('gather');
+      return active;
+    }
+    // マップ上の右クリック：メニューを出さずに「採取・指示」へ
+    for (const cv of [canvas, shopCanvas]) {
+      cv.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        if (dragSel) dragSel = null;
+        resetToGatherTool();
+      });
+    }
+    // マップの外の余白や背景をクリックしたときだけ「採取・指示」へ（ボタンや各パネル・ダイアログは対象外）
+    document.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      if (currentTool === 'gather' && !currentFurnitureTool) return;
+      const t = e.target;
+      if (!(t instanceof Element)) return;
+      if (t.closest('canvas, button, input, select, textarea, a, label, header, .bottom-bar, .update-log, .modal-backdrop, .seed-picker, .indoor-toolbar, .toast, .char-prio-menu')) return;
+      resetToGatherTool();
+    });
+
     window.addEventListener('keydown', (e) => {
       if (e.key >= '1' && e.key <= '6' && uiState.panel !== 'build') setPanel('build');
       if (e.key === 'c' || e.key === 'C') {
@@ -13495,6 +13529,11 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
     // =========================================================================
     // アップデート情報パネル（UPDATE_LOG を読みやすく表示。開閉は端末ごとに記憶）
     // =========================================================================
+    const UPDATE_TAG_KINDS = {
+      NEW: { label: 'NEW', cls: 'new' },
+      ADJ: { label: '調整', cls: 'fix' },
+      BUG: { label: 'バグ修正', cls: 'bug' },
+    };
     const UPDATE_LOG_PREF_KEY = 'kirisame_ui_updatelog_collapsed';
     function renderUpdateLog() {
       const body = document.getElementById('updateLogBody');
@@ -13519,8 +13558,9 @@ html[data-bottom-size="l"] .bottom-bar { zoom: 1.2; }
         for (const it of block.items) {
           const li = document.createElement('li');
           const tag = document.createElement('span');
-          tag.className = `update-tag${it.tag === 'FIX' ? ' fix' : ''}`;
-          tag.textContent = it.tag === 'FIX' ? '調整' : 'NEW';
+          const kind = UPDATE_TAG_KINDS[it.tag] || UPDATE_TAG_KINDS.ADJ;
+          tag.className = `update-tag ${kind.cls}`;
+          tag.textContent = kind.label;
           const tx = document.createElement('span');
           tx.textContent = it.text;
           li.append(tag, tx);
